@@ -279,8 +279,35 @@ def hero_title(c, t, a, b, y=1420):
         rrect(c, W / 2 - 300 * lp, y - 32, 600 * lp, 9, 4.5); c.set_source_rgba(*hexc(PURPLE, 1)); c.fill()
     c.restore()
 
-def big_title(c, t, a, b):
-    hero_title(c, t, a, b)
+def word3d_red(c, s, x, y, size, col, depth=12, alpha=1.0):
+    """Estilo de marketing: relleno blanco/amarillo, contorno rojo grueso, volumen rojo oscuro y brillo."""
+    setfred(c, size); c.set_line_join(cairo.LINE_JOIN_ROUND)
+    for d in range(depth, 0, -1):
+        c.move_to(x + d * 0.4, y + d); c.text_path(s)
+        c.set_line_width(size * 0.2); c.set_source_rgba(*hexc("#8A0C0C", alpha)); c.stroke_preserve(); c.fill()
+    c.move_to(x, y); c.text_path(s)
+    c.set_line_width(size * 0.2); c.set_source_rgba(*hexc("#D81E16", alpha)); c.stroke_preserve()
+    c.set_source_rgba(*hexc(col, alpha)); c.fill()
+    c.save(); c.move_to(x, y); c.text_path(s); c.clip()
+    gl = cairo.LinearGradient(0, y - size * 0.8, 0, y - size * 0.35)
+    gl.add_color_stop_rgba(0, 1, 1, 1, 0.45 * alpha); gl.add_color_stop_rgba(1, 1, 1, 1, 0)
+    c.rectangle(x - 10, y - size, twf(c, s, size) + 20, size * 0.65); c.set_source(gl); c.fill(); c.restore()
+
+def big_title(c, t, a, b, y0=235):
+    """'RAZONAMIENTO MATEMÁTICO' arriba: entra con rebote, se mece con suavidad y lo rodean destellos."""
+    if not (a <= t < b + 0.35): return
+    out = 1 - ease_in_out(prog(t, b, b + 0.35))
+    for i, (s_, size, col) in enumerate((("RAZONAMIENTO", 118, WHITE), ("MATEMÁTICO", 142, "#FDE40C"))):
+        k = pop(t, a + i * 0.18, 0.5) * out
+        if k <= 0.001: continue
+        wob = 0.02 * math.sin(t * 5 + i)
+        c.save(); c.translate(W / 2, y0 + i * 150); c.rotate(-0.04 + wob); sc(c, k)
+        word3d_red(c, s_, -twf(c, s_, size) / 2, size * 0.35, size, col)
+        c.restore()
+    for i in range(7):
+        ph = (t * 1.3 + i * 0.37) % 1
+        x = W / 2 + 470 * math.cos(i * 2.1) * 0.95; y = y0 + 80 + 170 * math.sin(i * 1.7)
+        sparkle(c, x, y, 26 * math.sin(math.pi * ph) * out, out)
 
 def slow_shout(c, t, a, b):
     """Tramo del fondo negro: frase importante, sobria, que aparece lento."""
