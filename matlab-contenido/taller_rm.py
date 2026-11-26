@@ -22,6 +22,11 @@ OUT = os.path.join(HERE, "out")
 W, H, FPS = 1080, 1920, 30
 END_CARD = 2.4
 BLUE2 = "#12408A"
+# Paleta de marketing (su primer video): blanco y amarillo con contorno rojo y sombra roja oscura
+MK_RED, MK_RED2, MK_DARK, MK_YEL = "#E3241C", "#B5120E", "#8A0C0C", "#FDE40C"
+tf.SKY = MK_RED                 # fondo del cierre de marca
+tf.NAVY = MK_DARK               # texto de la barra de WhatsApp
+SKY = MK_RED
 KEYWORDS = {"problema", "empezar", "verano", "taller", "razonamiento", "matemático", "analizar", "encontrar",
             "caminos", "fáciles", "escríbenos"}
 iskey = lambda s: re.sub(r"[^\wáéíóúñ]", "", s.lower()) in KEYWORDS
@@ -42,14 +47,14 @@ def glass_box(c, x, y, w, h, r=34, alpha=1.0):
     """Caja azul con degradado, borde de luz y brillo superior."""
     rrect(c, x, y + 10, w, h, r); c.set_source_rgba(0, 0, 0, 0.28 * alpha); c.fill()
     g = cairo.LinearGradient(0, y, 0, y + h)
-    g.add_color_stop_rgba(0, *hexc(BLUE2)[:3], 0.94 * alpha); g.add_color_stop_rgba(1, *hexc(NAVY)[:3], 0.94 * alpha)
+    g.add_color_stop_rgba(0, *hexc(MK_RED)[:3], 0.95 * alpha); g.add_color_stop_rgba(1, *hexc(MK_RED2)[:3], 0.95 * alpha)
     rrect(c, x, y, w, h, r); c.set_source(g); c.fill()
     c.save(); rrect(c, x, y, w, h, r); c.clip()
     gl = cairo.LinearGradient(0, y, 0, y + h * 0.5)
     gl.add_color_stop_rgba(0, 1, 1, 1, 0.16 * alpha); gl.add_color_stop_rgba(1, 1, 1, 1, 0)
     c.rectangle(x, y, w, h * 0.5); c.set_source(gl); c.fill(); c.restore()
     rrect(c, x + 1.5, y + 1.5, w - 3, h - 3, r - 1); c.set_line_width(3)
-    c.set_source_rgba(0.55, 0.85, 1, 0.55 * alpha); c.stroke()
+    c.set_source_rgba(1, 0.75, 0.7, 0.6 * alpha); c.stroke()
 
 def shine(c, x, y, w, h, r, t, t0, dur=0.6):
     """Destello diagonal que cruza una forma."""
@@ -83,18 +88,29 @@ def burst(c, t, t0, x, y, n=6, r=90):
         rr = r * ease_out(p)
         sparkle(c, x + math.cos(a) * rr, y + math.sin(a) * rr, 18 * (1 - p) + 4, 1 - p)
 
-def word3d(c, s, x, y, size, top=YEL, bottom=ORANGE, depth=10, alpha=1.0):
-    """Texto con volumen: capas desplazadas + relleno en degradado + contorno."""
-    tf.setf(c, "xbold", size)
+def setfred(c, size):
+    c.select_font_face("Fredoka", cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD); c.set_font_size(size)
+
+def twf(c, s, size):
+    setfred(c, size); return c.text_extents(s).x_advance
+
+def word3d(c, s, x, y, size, top=MK_YEL, bottom=MK_YEL, depth=10, alpha=1.0):
+    """Estilo marketing: relleno blanco o amarillo, contorno rojo grueso y volumen rojo oscuro."""
+    setfred(c, size)
+    c.set_line_join(cairo.LINE_JOIN_ROUND)
     for d in range(depth, 0, -1):
-        c.move_to(x + d * 0.6, y + d); c.text_path(s)
-        c.set_source_rgba(*hexc(NAVY, alpha)); c.fill()
+        c.move_to(x + d * 0.4, y + d); c.text_path(s)
+        c.set_line_width(size * 0.2); c.set_source_rgba(*hexc(MK_DARK, alpha)); c.stroke_preserve(); c.fill()
     c.move_to(x, y); c.text_path(s)
-    c.set_line_join(cairo.LINE_JOIN_ROUND); c.set_line_width(size * 0.12)
-    c.set_source_rgba(*hexc(NAVY, alpha)); c.stroke_preserve()
+    c.set_line_width(size * 0.2); c.set_source_rgba(*hexc(MK_RED2, alpha)); c.stroke_preserve()
     g = cairo.LinearGradient(0, y - size * 0.75, 0, y)
     g.add_color_stop_rgba(0, *hexc(top)[:3], alpha); g.add_color_stop_rgba(1, *hexc(bottom)[:3], alpha)
     c.set_source(g); c.fill()
+    # brillo superior
+    c.save(); c.move_to(x, y); c.text_path(s); c.clip()
+    gl = cairo.LinearGradient(0, y - size * 0.8, 0, y - size * 0.35)
+    gl.add_color_stop_rgba(0, 1, 1, 1, 0.45 * alpha); gl.add_color_stop_rgba(1, 1, 1, 1, 0)
+    c.rectangle(x - 10, y - size, twf(c, s, size) + 20, size * 0.65); c.set_source(gl); c.fill(); c.restore()
 
 def caption(c, t, a, b, text, y=1300, size=68):
     if not (a - 0.05 <= t < b + 0.35): return
@@ -122,15 +138,8 @@ def caption(c, t, a, b, text, y=1300, size=68):
             if kp > 0.001:
                 c.save(); c.translate(x + w_ / 2, yy - size * 0.33); sc(c, kp); c.translate(-(x + w_ / 2), -(yy - size * 0.33))
                 if iskey(s):
-                    hl = ease_out(prog(t, wt, wt + 0.2))
-                    word(c, s, x + PAD, yy, size, WHITE)
                     hx, hy, hw, hh = x + PAD - 12, yy - size * 0.84, w_ - 2 * PAD + 24, size * 1.06
-                    c.save(); rrect(c, hx, hy, hw * hl, hh, 16); c.clip()
-                    g = cairo.LinearGradient(0, hy, 0, hy + hh)
-                    g.add_color_stop_rgb(0, 1, 0.88, 0.35); g.add_color_stop_rgb(1, 1, 0.68, 0.12)
-                    c.set_source(g); c.paint()
-                    word(c, s, x + PAD, yy, size, NAVY); c.restore()
-                    shine(c, hx, hy, hw, hh, 16, t, wt + 0.2, 0.45)
+                    word(c, s, x + PAD, yy, size, MK_YEL, outline=MK_DARK)
                     burst(c, t, wt + 0.05, hx + hw, hy, 5, 60)
                 else:
                     word(c, s, x, yy, size, WHITE)
@@ -152,7 +161,7 @@ def problem_card(c, t, a, solve, end):
     rrect(c, x, y + 12, w, h, 40); c.set_source_rgba(0, 0, 0, 0.28); c.fill()
     rrect(c, x, y, w, h, 40); c.set_source_rgb(1, 1, 1); c.fill()
     c.save(); rrect(c, x, y, w, h, 40); c.clip()
-    g = cairo.LinearGradient(0, y, 0, y + 74); g.add_color_stop_rgb(0, *hexc(SKY)[:3]); g.add_color_stop_rgb(1, *hexc(BLUE2)[:3])
+    g = cairo.LinearGradient(0, y, 0, y + 74); g.add_color_stop_rgb(0, *hexc(MK_RED)[:3]); g.add_color_stop_rgb(1, *hexc(MK_RED2)[:3])
     c.rectangle(x, y, w, 74); c.set_source(g); c.fill(); c.restore()
     s = 56 / LOGO.get_height()
     c.save(); c.translate(x + 24, y + 9); c.scale(s, s); c.set_source_surface(LOGO); c.paint(); c.restore()
@@ -169,7 +178,7 @@ def problem_card(c, t, a, solve, end):
     # modelo de barras
     if sol > 0:
         bx, unit, bh = x + 230, 190, 70
-        rows = [("Luis", 1, SKY, y + 130), ("Ana", 2, ORANGE, y + 230)]
+        rows = [("Luis", 1, MK_RED, y + 130), ("Ana", 2, "#F5B800", y + 230)]
         for name, n, col, ry in rows:
             word(c, name, x + 50, ry + 50, 46, NAVY, alpha=sol)
             for j in range(n):
@@ -196,7 +205,7 @@ def problem_card(c, t, a, solve, end):
         if t >= st:
             kr = pop(t, st, 0.45)
             c.save(); c.translate(x + w - 200, y + 345); sc(c, kr)
-            rrect(c, -150, -38, 300, 76, 38); c.set_source_rgba(*hexc(GREEN)); c.fill()
+            rrect(c, -150, -38, 300, 76, 38); c.set_source_rgba(*hexc(MK_RED)); c.fill()
             word(c, "Ana = 12", -tw(c, "Ana = 12", 44) / 2, 16, 44, WHITE)
             c.restore()
             burst(c, t, st + 0.1, x + w - 60, y + 320, 7, 100)
@@ -221,12 +230,12 @@ def big_title(c, t, a, b):
     """'RAZONAMIENTO MATEMÁTICO' en grande, con volumen, rebote y destellos."""
     if not (a <= t < b + 0.35): return
     out = 1 - ease_in_out(prog(t, b, b + 0.35))
-    for i, (s, size) in enumerate((("RAZONAMIENTO", 118), ("MATEMÁTICO", 138))):
+    for i, (s, size, col) in enumerate((("RAZONAMIENTO", 122, WHITE), ("MATEMÁTICO", 146, MK_YEL))):
         k = pop(t, a + i * 0.18, 0.5) * out
         if k <= 0.001: continue
         wob = 0.02 * math.sin(t * 5 + i)
         c.save(); c.translate(W / 2, 1150 + i * 165); c.rotate(-0.05 + wob); sc(c, k)
-        word3d(c, s, -tw(c, s, size) / 2, size * 0.35, size, depth=12)
+        word3d(c, s, -twf(c, s, size) / 2, size * 0.35, size, col, col, depth=12)
         c.restore()
     for i in range(7):
         ph = (t * 1.3 + i * 0.37) % 1
@@ -238,15 +247,16 @@ def slow_shout(c, t, a, b):
     if not (a <= t < b + 0.35): return
     out = 1 - ease_in_out(prog(t, b, b + 0.35))
     grow = 0.85 + 0.2 * prog(t, a, b)
-    for i, (s, size, top, bot, st) in enumerate((("¡Caminos más", 96, "#FFFFFF", "#BFE6FF", 0.0),
-                                                 ("FÁCILES!", 170, YEL, ORANGE, 0.9))):
+    for i, (s, size, top, bot, st) in enumerate((("¡Caminos más", 100, WHITE, WHITE, 0.0),
+                                                 ("FÁCILES!", 176, MK_YEL, MK_YEL, 0.9))):
         k = ease_out(prog(t, a + st, a + st + 0.6)) * out
         if k <= 0.001: continue
         c.save(); c.translate(W / 2, 1180 + i * 190); sc(c, k * grow)
         for g in (3, 2, 1):   # estela fantasma, efecto 'cámara lenta'
-            c.save(); c.translate(0, g * 14); word(c, s, -tw(c, s, size) / 2, size * 0.35, size, SKY, alpha=0.12 * k)
+            c.save(); c.translate(0, g * 14); setfred(c, size); c.move_to(-twf(c, s, size) / 2, size * 0.35); c.text_path(s)
+            c.set_source_rgba(*hexc(MK_RED, 0.14 * k)); c.fill()
             c.restore()
-        word3d(c, s, -tw(c, s, size) / 2, size * 0.35, size, top, bot, depth=12 if i else 8)
+        word3d(c, s, -twf(c, s, size) / 2, size * 0.35, size, top, bot, depth=12 if i else 8)
         c.restore()
     burst(c, t, a + 1.0, W / 2 + 330, 1300, 8, 140)
 
@@ -271,7 +281,9 @@ def heavy_voice(src_wav, dst_wav, a, b):
     n = min(len(dry), len(wet)); dry, wet = dry[:n], wet[:n]
     t = np.arange(n) / sr
     m = np.clip((t - a) / 0.08, 0, 1) * np.clip((b - t) / 0.08, 0, 1)
-    out = dry * (1 - m) + wet * m
+    seg = (t >= a) & (t < b)
+    gain = 1.9 * np.sqrt((dry[seg] ** 2).mean()) / max(1e-6, np.sqrt((wet[seg] ** 2).mean()))   # ~ +5,5 dB sobre la voz normal
+    out = dry * (1 - m) + np.tanh(wet * gain * 1.2) / np.tanh(1.2) * m
     with wave.open(dst_wav, "wb") as w_:
         w_.setnchannels(1); w_.setsampwidth(2); w_.setframerate(sr)
         w_.writeframes((np.clip(out, -1, 1) * 32767).astype(np.int16).tobytes())
