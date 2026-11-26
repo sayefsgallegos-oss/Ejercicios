@@ -22,11 +22,13 @@ OUT = os.path.join(HERE, "out")
 W, H, FPS = 1080, 1920, 30
 END_CARD = 2.4
 BLUE2 = "#12408A"
-# Paleta de marketing (su primer video): blanco y amarillo con contorno rojo y sombra roja oscura
-MK_RED, MK_RED2, MK_DARK, MK_YEL = "#E3241C", "#B5120E", "#8A0C0C", "#FDE40C"
-tf.SKY = MK_RED                 # fondo del cierre de marca
-tf.NAVY = MK_DARK               # texto de la barra de WhatsApp
-SKY = MK_RED
+# Paleta sobria: morado del logo de matLab, blanco y un amarillo suave solo para resaltar
+PURPLE, PURPLE2, INK, ACCENT = "#5B2E91", "#3E1D6B", "#2B1250", "#FFD45C"
+MK_RED, MK_RED2, MK_DARK, MK_YEL = PURPLE, PURPLE2, INK, ACCENT   # nombres antiguos usados más abajo
+tf.SKY = PURPLE                 # fondo del cierre de marca
+tf.NAVY = INK                   # texto de la barra de WhatsApp
+SKY = PURPLE
+CAP_Y = 1650                    # subtítulos abajo, a la altura de la cintura
 KEYWORDS = {"problema", "empezar", "verano", "taller", "razonamiento", "matemático", "analizar", "encontrar",
             "caminos", "fáciles", "escríbenos"}
 iskey = lambda s: re.sub(r"[^\wáéíóúñ]", "", s.lower()) in KEYWORDS
@@ -43,18 +45,11 @@ def put(c, surf, cx, bottom, h, alpha=1.0, rot=0.0):
 
 
 # ---------- piezas "fancy" ----------
-def glass_box(c, x, y, w, h, r=34, alpha=1.0):
-    """Caja azul con degradado, borde de luz y brillo superior."""
-    rrect(c, x, y + 10, w, h, r); c.set_source_rgba(0, 0, 0, 0.28 * alpha); c.fill()
-    g = cairo.LinearGradient(0, y, 0, y + h)
-    g.add_color_stop_rgba(0, *hexc(MK_RED)[:3], 0.95 * alpha); g.add_color_stop_rgba(1, *hexc(MK_RED2)[:3], 0.95 * alpha)
-    rrect(c, x, y, w, h, r); c.set_source(g); c.fill()
+def glass_box(c, x, y, w, h, r=26, alpha=1.0):
+    """Franja oscura translúcida y discreta, con un filo morado a la izquierda."""
+    rrect(c, x, y, w, h, r); c.set_source_rgba(0.06, 0.05, 0.12, 0.58 * alpha); c.fill()
     c.save(); rrect(c, x, y, w, h, r); c.clip()
-    gl = cairo.LinearGradient(0, y, 0, y + h * 0.5)
-    gl.add_color_stop_rgba(0, 1, 1, 1, 0.16 * alpha); gl.add_color_stop_rgba(1, 1, 1, 1, 0)
-    c.rectangle(x, y, w, h * 0.5); c.set_source(gl); c.fill(); c.restore()
-    rrect(c, x + 1.5, y + 1.5, w - 3, h - 3, r - 1); c.set_line_width(3)
-    c.set_source_rgba(1, 0.75, 0.7, 0.6 * alpha); c.stroke()
+    c.rectangle(x, y, 8, h); c.set_source_rgba(*hexc(PURPLE, alpha)); c.fill(); c.restore()
 
 def shine(c, x, y, w, h, r, t, t0, dur=0.6):
     """Destello diagonal que cruza una forma."""
@@ -112,38 +107,33 @@ def word3d(c, s, x, y, size, top=MK_YEL, bottom=MK_YEL, depth=10, alpha=1.0):
     gl.add_color_stop_rgba(0, 1, 1, 1, 0.45 * alpha); gl.add_color_stop_rgba(1, 1, 1, 1, 0)
     c.rectangle(x - 10, y - size, twf(c, s, size) + 20, size * 0.65); c.set_source(gl); c.fill(); c.restore()
 
-def caption(c, t, a, b, text, y=1300, size=68):
-    if not (a - 0.05 <= t < b + 0.35): return
-    out = 1 - ease_in_out(prog(t, b + 0.05, b + 0.35))
+def caption(c, t, a, b, text, y=None, size=52):
+    """Subtítulo natural: entra deslizándose y aparece por palabras (fundido), sin rebotes."""
+    y = CAP_Y if y is None else y
+    if not (a - 0.1 <= t < b + 0.3): return
+    k = ease_out(prog(t, a - 0.1, a + 0.2)) * (1 - ease_in_out(prog(t, b, b + 0.3)))
     words = word_times(a, b, text)
-    space = tw(c, " ", size) + size * 0.16
-    PAD = 16
+    space = tw(c, " ", size) + size * 0.06
     lines, cur, cw = [], [], 0
     for wt, s in words:
-        w_ = tw(c, s, size) + (2 * PAD if iskey(s) else 0)
-        if cur and cw + space + w_ > 900:
+        w_ = tw(c, s, size)
+        if cur and cw + space + w_ > 880:
             lines.append((cur, cw)); cur, cw = [], 0
         cur.append((wt, s, w_)); cw += (space if len(cur) > 1 else 0) + w_
     lines.append((cur, cw))
-    lh = size * 1.28
-    bw = max(l[1] for l in lines) + 90; bh = lh * len(lines) + 50
-    k = pop(t, a - 0.05, 0.35) * out
-    c.save(); c.translate(W / 2, y); sc(c, k)
-    glass_box(c, -bw / 2, -bh / 2, bw, bh)
-    shine(c, -bw / 2, -bh / 2, bw, bh, 34, t, a + 0.1)
+    lh = size * 1.3
+    bw = max(l[1] for l in lines) + 70; bh = lh * len(lines) + 34
+    c.save(); c.translate(W / 2, y + 18 * (1 - k))
+    glass_box(c, -bw / 2, -bh / 2, bw, bh, alpha=k)
     for i, (ws, lw) in enumerate(lines):
-        x = -lw / 2; yy = -bh / 2 + 25 + lh * (i + 0.5) + size * 0.33
+        x = -lw / 2; yy = -bh / 2 + 17 + lh * (i + 0.5) + size * 0.33
         for wt, s, w_ in ws:
-            kp = pop(t, wt, 0.28)
+            kp = ease_out(prog(t, wt - 0.05, wt + 0.15)) * k
             if kp > 0.001:
-                c.save(); c.translate(x + w_ / 2, yy - size * 0.33); sc(c, kp); c.translate(-(x + w_ / 2), -(yy - size * 0.33))
-                if iskey(s):
-                    hx, hy, hw, hh = x + PAD - 12, yy - size * 0.84, w_ - 2 * PAD + 24, size * 1.06
-                    word(c, s, x + PAD, yy, size, MK_YEL, outline=MK_DARK)
-                    burst(c, t, wt + 0.05, hx + hw, hy, 5, 60)
-                else:
-                    word(c, s, x, yy, size, WHITE)
-                c.restore()
+                word(c, s, x, yy + 6 * (1 - kp), size, ACCENT if iskey(s) else WHITE, alpha=kp)
+                if iskey(s):   # subrayado fino que se dibuja
+                    ul = ease_out(prog(t, wt, wt + 0.3))
+                    rrect(c, x, yy + 10, w_ * ul, 5, 2.5); c.set_source_rgba(*hexc(ACCENT, kp)); c.fill()
             x += w_ + space
     c.restore()
 
@@ -167,18 +157,17 @@ def problem_card(c, t, a, solve, end):
     c.save(); c.translate(x + 24, y + 9); c.scale(s, s); c.set_source_surface(LOGO); c.paint(); c.restore()
     label = "PROBLEMA" if t < solve else "¡A RAZONAR!"
     word(c, label, x + 110, y + 52, 38, WHITE)
-    shine(c, x, y, w, h, 40, t, a + 0.5, 0.7)
     sol = prog(t, solve - 0.2, solve + 0.2)
     # enunciado
     if sol < 1:
         for i, line in enumerate(PROB):
             kk = ease_out(prog(t, a + 0.25 + i * 0.35, a + 0.55 + i * 0.35))
-            col = NAVY if i < 2 else RED
+            col = INK if i < 2 else PURPLE
             word(c, line, x + 50, y + 150 + i * 72 + 15 * (1 - kk), 50 if i < 2 else 54, col, alpha=kk * (1 - sol))
     # modelo de barras
     if sol > 0:
         bx, unit, bh = x + 230, 190, 70
-        rows = [("Luis", 1, MK_RED, y + 130), ("Ana", 2, "#F5B800", y + 230)]
+        rows = [("Luis", 1, PURPLE, y + 130), ("Ana", 2, "#F2B705", y + 230)]
         for name, n, col, ry in rows:
             word(c, name, x + 50, ry + 50, 46, NAVY, alpha=sol)
             for j in range(n):
@@ -208,7 +197,6 @@ def problem_card(c, t, a, solve, end):
             rrect(c, -150, -38, 300, 76, 38); c.set_source_rgba(*hexc(MK_RED)); c.fill()
             word(c, "Ana = 12", -tw(c, "Ana = 12", 44) / 2, 16, 44, WHITE)
             c.restore()
-            burst(c, t, st + 0.1, x + w - 60, y + 320, 7, 100)
     c.restore()
 
 def title_card(c, t, a, b):
@@ -226,39 +214,28 @@ def title_card(c, t, a, b):
     word3d(c, "RAZONAMIENTO", x + 215, y + 182, 56, depth=6)
     shine(c, x, y, w, h, 40, t, a + 0.4, 0.7)
 
-def big_title(c, t, a, b):
-    """'RAZONAMIENTO MATEMÁTICO' en grande, con volumen, rebote y destellos."""
+def soft_title(c, t, a, b, lines, y):
+    """Título mediano en franja oscura; cada línea entra deslizándose de lado con fundido."""
     if not (a <= t < b + 0.35): return
     out = 1 - ease_in_out(prog(t, b, b + 0.35))
-    for i, (s, size, col) in enumerate((("RAZONAMIENTO", 122, WHITE), ("MATEMÁTICO", 146, MK_YEL))):
-        k = pop(t, a + i * 0.18, 0.5) * out
-        if k <= 0.001: continue
-        wob = 0.02 * math.sin(t * 5 + i)
-        c.save(); c.translate(W / 2, 1150 + i * 165); c.rotate(-0.05 + wob); sc(c, k)
-        word3d(c, s, -twf(c, s, size) / 2, size * 0.35, size, col, col, depth=12)
-        c.restore()
-    for i in range(7):
-        ph = (t * 1.3 + i * 0.37) % 1
-        x = W / 2 + 470 * math.cos(i * 2.1) * 0.95; y = 1230 + 220 * math.sin(i * 1.7)
-        sparkle(c, x, y, 26 * math.sin(math.pi * ph) * out, out)
+    widths = [tw(c, s, size) for s, size, col in lines]
+    bw = max(widths) + 90; bh = sum(size * 1.2 for _, size, _ in lines) + 40
+    k = ease_out(prog(t, a, a + 0.35)) * out
+    c.save(); c.translate(W / 2, y)
+    glass_box(c, -bw / 2, -bh / 2, bw, bh, 30, alpha=k)
+    yy = -bh / 2 + 20
+    for i, ((s, size, col), w_) in enumerate(zip(lines, widths)):
+        kk = ease_out(prog(t, a + 0.1 + i * 0.18, a + 0.5 + i * 0.18)) * out
+        yy += size * 1.2
+        word(c, s, -w_ / 2 - 40 * (1 - kk), yy - size * 0.28, size, col, alpha=kk)
+    c.restore()
+
+def big_title(c, t, a, b):
+    soft_title(c, t, a, b, [("Razonamiento", 60, WHITE), ("MATEMÁTICO", 78, ACCENT)], CAP_Y - 30)
 
 def slow_shout(c, t, a, b):
-    """Tramo dramático: '¡Caminos más FÁCILES!' que crece lento, acompañando la voz grave."""
-    if not (a <= t < b + 0.35): return
-    out = 1 - ease_in_out(prog(t, b, b + 0.35))
-    grow = 0.85 + 0.2 * prog(t, a, b)
-    for i, (s, size, top, bot, st) in enumerate((("¡Caminos más", 100, WHITE, WHITE, 0.0),
-                                                 ("FÁCILES!", 176, MK_YEL, MK_YEL, 0.9))):
-        k = ease_out(prog(t, a + st, a + st + 0.6)) * out
-        if k <= 0.001: continue
-        c.save(); c.translate(W / 2, 1180 + i * 190); sc(c, k * grow)
-        for g in (3, 2, 1):   # estela fantasma, efecto 'cámara lenta'
-            c.save(); c.translate(0, g * 14); setfred(c, size); c.move_to(-twf(c, s, size) / 2, size * 0.35); c.text_path(s)
-            c.set_source_rgba(*hexc(MK_RED, 0.14 * k)); c.fill()
-            c.restore()
-        word3d(c, s, -twf(c, s, size) / 2, size * 0.35, size, top, bot, depth=12 if i else 8)
-        c.restore()
-    burst(c, t, a + 1.0, W / 2 + 330, 1300, 8, 140)
+    """Tramo del fondo negro: frase importante, sobria, que aparece lento."""
+    soft_title(c, t, a, b, [("Caminos más", 56, WHITE), ("FÁCILES", 88, ACCENT)], CAP_Y - 40)
 
 def numi(c, t, surf, a, b, x, bottom, h):
     if not (a <= t < b + 0.3): return
@@ -326,7 +303,7 @@ def logo_pieces():
     _PIECES = (pieces, a.shape[1], a.shape[0])
     return _PIECES
 
-def logo_build(c, t, t0, t_out, cx=W / 2, cy=1250, size=380):
+def logo_build(c, t, t0, t_out, cx=W / 2, cy=1330, size=300):
     """Insignia: círculo blanco que late, pétalos que llegan girando desde afuera, la barra roja con 'matLab'
     que entra deslizándose justo al decir la palabra, onda de luz y destellos; sale encogiéndose con un giro."""
     if not (t0 - 0.6 <= t < t_out + 0.45): return
@@ -389,15 +366,17 @@ def main():
         if frozen is not None and t >= dur_v:
             end_card(c, t, dur_v, frozen); cta(c, t, S[7][0]); return
         problem_card(c, t, S[1][0], SOLVE, DRAMA[0] + 1.6)
-        numi(c, t, NUMI_Q, S[2][0], S[4][0] - 0.2, 880, 1900, 420)
-        numi(c, t, NUMI_IDEA, SOLVE + 1.4, DRAMA[0] - 0.2, 880, 1900, 420)
+        numi(c, t, NUMI_Q, S[2][0], S[4][0] - 0.2, 920, 1500, 300)
+        numi(c, t, NUMI_IDEA, SOLVE + 1.4, DRAMA[0] - 0.2, 920, 1500, 300)
         big_title(c, t, S[4][0], T_MATLAB - 1.05)
         logo_build(c, t, T_MATLAB, LOGO_OUT)
         for i, (a, b, txt) in enumerate(segs, 1):
             if i == 6:
                 slow_shout(c, t, a, b)
             elif i == 4:
-                caption(c, t, T_MATLAB - 0.25, b, "de matLab aprenderá", y=1590)
+                caption(c, t, T_MATLAB - 0.25, b, "de matLab aprenderá")
+            elif i == 7:
+                caption(c, t, a, b, txt, y=1450)
             else:
                 caption(c, t, a, b, txt)
         cta(c, t, S[7][0])
