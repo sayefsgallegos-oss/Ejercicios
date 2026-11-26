@@ -290,6 +290,89 @@ def heavy_voice(src_wav, dst_wav, a, b):
     os.remove(tmp)
 
 
+_PIECES = None
+def logo_pieces():
+    """Separa el logo por color en piezas (pétalos y barra roja con el texto) para animarlas por separado."""
+    global _PIECES
+    if _PIECES is not None: return _PIECES
+    from scipy import ndimage
+    a = np.array(Image.open(os.path.join(HERE, "assets", "logo.png")).convert("RGBA"))
+    rgb = a[..., :3].astype(float); op = a[..., 3] > 10
+    cents = {"rojo": (205, 25, 25), "morado": (95, 50, 140), "azul": (20, 165, 220), "amarillo": (245, 205, 20),
+             "verde": (130, 200, 50), "verde2": (20, 125, 60), "rosa": (215, 20, 130), "naranja": (245, 130, 20)}
+    names = list(cents); C = np.array([cents[k] for k in names], float)
+    d = ((rgb[..., None, :] - C) ** 2).sum(-1)
+    lab = np.argmin(d, -1)
+    white = (rgb.min(-1) > 200)
+    red = op & (lab == names.index("rojo")) & ~white
+    ys, xs = np.nonzero(red)
+    inbar = np.zeros_like(white); inbar[ys.min():ys.max() + 1, xs.min():xs.max() + 1] = True
+    lab[white & inbar] = names.index("rojo")    # solo el texto blanco dentro de la barra va con ella
+    op = op & ~(white & ~inbar)                 # los contornos blancos sobran: el círculo ya es blanco
+    pieces = []
+    for i, nm in enumerate(names):
+        m = op & (lab == i)
+        if nm != "rojo":                         # un color puede tener varias tiras: cada una es su pieza
+            cc, n = ndimage.label(m)
+            parts = [cc == j for j in range(1, n + 1) if (cc == j).sum() > 120]
+        else:
+            parts = [m] if m.sum() else []
+        for pm in parts:
+            pa = a.copy(); pa[..., 3] = np.where(ndimage.binary_dilation(pm, iterations=1), a[..., 3], 0)
+            ys, xs = np.nonzero(pm)
+            b = io.BytesIO(); Image.fromarray(pa).save(b, "PNG"); b.seek(0)
+            pieces.append((nm, cairo.ImageSurface.create_from_png(b), xs.mean(), ys.mean()))
+    pieces.sort(key=lambda p: p[0] == "rojo")   # la barra roja al final (encima)
+    _PIECES = (pieces, a.shape[1], a.shape[0])
+    return _PIECES
+
+def logo_build(c, t, t0, t_out, cx=W / 2, cy=1250, size=380):
+    """Insignia: círculo blanco que late, pétalos que llegan girando desde afuera, la barra roja con 'matLab'
+    que entra deslizándose justo al decir la palabra, onda de luz y destellos; sale encogiéndose con un giro."""
+    if not (t0 - 0.6 <= t < t_out + 0.45): return
+    pieces, lw, lh = logo_pieces()
+    k_out = ease_in_out(prog(t, t_out, t_out + 0.4))
+    float_y = 8 * math.sin(t * 2.6)
+    c.save(); c.translate(cx, cy + float_y - 120 * k_out)
+    c.rotate(0.5 * k_out); sc(c, 1 - 0.85 * k_out)
+    # círculo de fondo
+    kb = pop(t, t0 - 0.6, 0.45)
+    if kb > 0:
+        c.save(); sc(c, kb)
+        c.arc(0, 8, size * 0.56, 0, 2 * math.pi); c.set_source_rgba(0, 0, 0, 0.22 * (1 - k_out)); c.fill()
+        c.arc(0, 0, size * 0.56, 0, 2 * math.pi); c.set_source_rgba(1, 1, 1, 1 - k_out); c.fill()
+        c.restore()
+    s = size / lw
+    petals = [p for p in pieces if p[0] != "rojo"]
+    for i, (nm, surf, px, py) in enumerate(pieces):
+        if nm == "rojo":
+            st = t0 - 0.05; p = ease_out(prog(t, st, st + 0.35))
+            dx, dy, rot, scl = -size * 1.4 * (1 - p), 0, 0, 1
+            stretch = 1 + 0.25 * (1 - p)
+            alpha = clamp(p * 3)
+        else:
+            st = t0 - 0.5 + i * 0.05; p = pop(t, st, 0.45)
+            vx, vy = px - lw / 2, py - lh / 2; nrm = math.hypot(vx, vy) or 1
+            dx, dy = vx / nrm * size * 0.9 * (1 - clamp(p)), vy / nrm * size * 0.9 * (1 - clamp(p))
+            rot = (1.2 if i % 2 else -1.2) * (1 - clamp(p)); scl = max(p, 0.001); stretch = 1
+            alpha = clamp(p * 2)
+        if alpha <= 0: continue
+        c.save(); c.translate(dx, dy); c.rotate(rot); c.scale(scl * stretch, scl)
+        c.scale(s, s); c.translate(-lw / 2, -lh / 2)
+        c.set_source_surface(surf); c.get_source().set_filter(cairo.FILTER_BEST); c.paint_with_alpha(alpha * (1 - k_out))
+        c.restore()
+    # onda de luz y brillo al completarse
+    rp = prog(t, t0 + 0.3, t0 + 1.0)
+    if 0 < rp < 1:
+        c.arc(0, 0, size * (0.56 + 0.5 * ease_out(rp)), 0, 2 * math.pi)
+        c.set_line_width(10 * (1 - rp)); c.set_source_rgba(*hexc(MK_YEL, 1 - rp)); c.stroke()
+    c.save(); c.arc(0, 0, size * 0.56, 0, 2 * math.pi); c.clip()
+    shine(c, -size * 0.6, -size * 0.6, size * 1.2, size * 1.2, 0, t, t0 + 0.35, 0.6)
+    c.restore()
+    c.restore()
+    burst(c, t, t0 + 0.3, cx, cy, 8, size * 0.75)
+
+
 def main():
     video, srt = sys.argv[1], sys.argv[2]
     segs = read_srt(srt)
@@ -299,6 +382,8 @@ def main():
     DRAMA = (13.53, 16.6)                      # tramo con bordes negros del original
     SOLVE = S[5][0]
     NUMI_Q, NUMI_IDEA = v2("numi_d02"), v2("numi_a05")
+    T_MATLAB = next(t for t, w in word_times(*S[4]) if w.lower().startswith("matlab"))
+    LOGO_OUT = S[4][1] + 0.15
 
     def overlay(c, t, frozen=None):
         if frozen is not None and t >= dur_v:
@@ -306,12 +391,13 @@ def main():
         problem_card(c, t, S[1][0], SOLVE, DRAMA[0] + 1.6)
         numi(c, t, NUMI_Q, S[2][0], S[4][0] - 0.2, 880, 1900, 420)
         numi(c, t, NUMI_IDEA, SOLVE + 1.4, DRAMA[0] - 0.2, 880, 1900, 420)
-        big_title(c, t, S[4][0], S[4][0] + 2.4)
+        big_title(c, t, S[4][0], T_MATLAB - 1.05)
+        logo_build(c, t, T_MATLAB, LOGO_OUT)
         for i, (a, b, txt) in enumerate(segs, 1):
             if i == 6:
                 slow_shout(c, t, a, b)
             elif i == 4:
-                caption(c, t, a + 2.4, b, "de matLab aprenderá")
+                caption(c, t, T_MATLAB - 0.25, b, "de matLab aprenderá", y=1590)
             else:
                 caption(c, t, a, b, txt)
         cta(c, t, S[7][0])
@@ -338,18 +424,26 @@ def main():
     raw = f"{OUT}/rm_voz_raw.wav"; vwav = f"{OUT}/rm_voz.wav"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-af", "highpass=f=80,loudnorm=I=-16:TP=-2:LRA=9",
                     "-ar", str(SR), "-ac", "1", raw], check=True)
-    heavy_voice(raw, vwav, *DRAMA)
+    vwav = raw                                  # voz normal, sin efecto
     with wave.open(vwav) as w_:
         voice = np.frombuffer(w_.readframes(w_.getnframes()), np.int16).astype(float) / 32768
     n = int(DUR * SR)
     mix = np.zeros(n + SR); mix[:min(n, len(voice))] += voice[:n]
     tt = np.arange(n) / SR
-    mus = music_pop(DUR, transpose=4, bpm=118)
-    duck = np.where(tt < dur_v, 0.10, 0.35) * np.clip((DUR - tt) / 1.2, 0, 1)
-    duck *= np.where((tt > DRAMA[0]) & (tt < DRAMA[1]), 0.35, 1.0)   # la música casi se va en el tramo dramático
-    mix[:n] += mus[:n] * duck
+    mus = music_pop(DUR, transpose=4, bpm=122)
+    # 'ducking': la música baja cuando ella habla y sube en las pausas
+    env = np.abs(np.concatenate([voice[:n], np.zeros(max(0, n - len(voice)))]))
+    win = int(0.12 * SR); env = np.convolve(env, np.ones(win) / win, "same")
+    env = env / (env.max() + 1e-9)
+    level = 0.30 - 0.17 * np.clip(env * 4, 0, 1)
+    level = np.where(tt < dur_v, level, 0.45)
+    # en el fondo negro la música se corta (para que se centre en lo importante) y luego vuelve
+    cut = np.clip((DRAMA[0] - tt) / 0.12, 0, 1) + np.clip((tt - DRAMA[1]) / 0.25, 0, 1)
+    level *= np.clip(cut, 0, 1) * np.clip((DUR - tt) / 1.2, 0, 1) * np.clip(tt / 0.4, 0, 1)
+    mix[:n] += mus[:n] * level
     fx = [(S[1][0], "whoosh", 0), (S[2][0], "question", 0), (S[4][0], "boom", 0), (S[4][0] + 0.18, "boom", 1),
-          (SOLVE, "whoosh", 0), (SOLVE + 2.9, "success", 0), (DRAMA[0], "boom", 0), (S[7][0], "whoosh", 0),
+          (SOLVE, "whoosh", 0), (SOLVE + 2.9, "success", 0), (DRAMA[0], "boom", 0), (DRAMA[1], "whoosh", 0),
+          (T_MATLAB - 0.5, "whoosh", 0), (T_MATLAB, "pop", 2), (T_MATLAB + 0.3, "success", 1), (S[7][0], "whoosh", 0),
           (dur_v + 0.15, "fanfare", 0)]
     for tm, kind, p in fx:
         add(mix, sfx(kind, p) * 0.45, tm)
