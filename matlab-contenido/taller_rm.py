@@ -230,8 +230,57 @@ def soft_title(c, t, a, b, lines, y):
         word(c, s, -w_ / 2 - 40 * (1 - kk), yy - size * 0.28, size, col, alpha=kk)
     c.restore()
 
+def hero_title(c, t, a, b, y=1420):
+    """La 'vedette': RAZONAMIENTO cae letra por letra, MATEMÁTICO crece desde una línea morada,
+    un barrido de luz los cruza y al final se elevan y desvanecen con suavidad."""
+    if not (a - 0.1 <= t < b + 0.5): return
+    out = ease_in_out(prog(t, b, b + 0.3))
+    c.save(); c.translate(0, -40 * out)
+    # velo suave detrás para dar contraste sin caja
+    k0 = ease_out(prog(t, a - 0.1, a + 0.3)) * (1 - out)
+    g = cairo.LinearGradient(0, y - 260, 0, y + 200)
+    g.add_color_stop_rgba(0, 0.05, 0.03, 0.12, 0); g.add_color_stop_rgba(0.5, 0.05, 0.03, 0.12, 0.55 * k0)
+    g.add_color_stop_rgba(1, 0.05, 0.03, 0.12, 0)
+    c.rectangle(0, y - 260, W, 460); c.set_source(g); c.fill()
+    lines = [("RAZONAMIENTO", 92, WHITE, y - 70, 0.0), ("MATEMÁTICO", 128, ACCENT, y + 70, 0.55)]
+    for s_, size, col, yy, d in lines:
+        tf.setf(c, "xbold", size)
+        total = c.text_extents(s_).x_advance + (len(s_) - 1) * size * 0.04
+        x = W / 2 - total / 2
+        for i, ch in enumerate(s_):
+            tf.setf(c, "xbold", size); cw = c.text_extents(ch).x_advance
+            st = a + d + i * 0.045
+            p = prog(t, st, st + 0.4)
+            if p > 0:
+                e = 1 + 2.4 * (p - 1) ** 3 + 1.4 * (p - 1) ** 2      # rebote corto
+                al = clamp(p * 2.5) * (1 - out)
+                c.save(); c.translate(x + cw / 2, yy - 70 * (1 - e)); c.rotate(0.25 * (1 - e))
+                tf.setf(c, "xbold", size); c.move_to(-cw / 2 + 3, 5); c.text_path(ch)
+                c.set_source_rgba(0, 0, 0, 0.35 * al); c.fill()
+                word(c, ch, -cw / 2, 0, size, col, alpha=al)
+                c.restore()
+            x += cw + size * 0.04
+        # barrido de luz por la palabra
+        sp = prog(t, a + d + 0.75, a + d + 1.35)
+        if 0 < sp < 1:
+            x0 = W / 2 - total / 2
+            c.save(); tf.setf(c, "xbold", size)
+            xx = x0
+            for ch in s_:
+                c.move_to(xx, yy); c.text_path(ch); tf.setf(c, "xbold", size); xx += c.text_extents(ch).x_advance + size * 0.04
+            c.clip()
+            sx = x0 - 150 + (total + 300) * sp
+            gl = cairo.LinearGradient(sx - 90, 0, sx + 90, 0)
+            gl.add_color_stop_rgba(0, 1, 1, 1, 0); gl.add_color_stop_rgba(0.5, 1, 1, 1, 0.85); gl.add_color_stop_rgba(1, 1, 1, 1, 0)
+            c.rectangle(sx - 90, yy - size, 180, size * 1.2); c.set_source(gl); c.fill(); c.restore()
+    # línea morada que se extiende entre las dos palabras
+    lp = ease_out(prog(t, a + 0.35, a + 0.8)) * (1 - out)
+    if lp > 0:
+        rrect(c, W / 2 - 300 * lp, y - 32, 600 * lp, 9, 4.5); c.set_source_rgba(*hexc(PURPLE, 1)); c.fill()
+    c.restore()
+
 def big_title(c, t, a, b):
-    soft_title(c, t, a, b, [("Razonamiento", 60, WHITE), ("MATEMÁTICO", 78, ACCENT)], CAP_Y - 30)
+    hero_title(c, t, a, b)
 
 def slow_shout(c, t, a, b):
     """Tramo del fondo negro: frase importante, sobria, que aparece lento."""
@@ -365,11 +414,8 @@ def main():
     def overlay(c, t, frozen=None):
         if frozen is not None and t >= dur_v:
             end_card(c, t, dur_v, frozen); cta(c, t, S[7][0]); return
-        problem_card(c, t, S[1][0], SOLVE, DRAMA[0] + 1.6)
-        numi(c, t, NUMI_Q, S[2][0], S[4][0] - 0.2, 920, 1500, 300)
-        numi(c, t, NUMI_IDEA, SOLVE + 1.4, DRAMA[0] - 0.2, 920, 1500, 300)
-        big_title(c, t, S[4][0], T_MATLAB - 1.05)
-        logo_build(c, t, T_MATLAB, LOGO_OUT)
+        big_title(c, t, S[4][0] - 0.05, T_MATLAB - 0.55)
+        logo_build(c, t, T_MATLAB + 0.15, LOGO_OUT)
         for i, (a, b, txt) in enumerate(segs, 1):
             if i == 6:
                 slow_shout(c, t, a, b)
@@ -421,7 +467,7 @@ def main():
     level *= np.clip(cut, 0, 1) * np.clip((DUR - tt) / 1.2, 0, 1) * np.clip(tt / 0.4, 0, 1)
     mix[:n] += mus[:n] * level
     fx = [(S[1][0], "whoosh", 0), (S[2][0], "question", 0), (S[4][0], "boom", 0), (S[4][0] + 0.18, "boom", 1),
-          (SOLVE, "whoosh", 0), (SOLVE + 2.9, "success", 0), (DRAMA[0], "boom", 0), (DRAMA[1], "whoosh", 0),
+          (S[4][0], "whoosh", 0), (S[4][0] + 0.6, "pop", 1), (DRAMA[0], "boom", 0), (DRAMA[1], "whoosh", 0),
           (T_MATLAB - 0.5, "whoosh", 0), (T_MATLAB, "pop", 2), (T_MATLAB + 0.3, "success", 1), (S[7][0], "whoosh", 0),
           (dur_v + 0.15, "fanfare", 0)]
     for tm, kind, p in fx:
