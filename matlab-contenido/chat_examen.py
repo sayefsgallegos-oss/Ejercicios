@@ -13,8 +13,14 @@ from taller_finanzas import cta, word, tw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 W, H = 1080, 1920
-DUR = 17.0
-T_TAP, T_SAD, T_Q, T_BRAND = 2.6, 6.4, 8.2, 10.4
+import subprocess
+STK_FILE = os.path.join(HERE, "assets", "sticker", "sticker_examen.mp4")   # sticker con sonido (ya recortado)
+STK_W, STK_H = 436, 360
+STK_DUR = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", STK_FILE]))
+T_TAP = 2.4
+T_SAD = T_TAP + STK_DUR + 0.4
+T_Q, T_BRAND = T_SAD + 1.8, T_SAD + 4.0
+DUR = T_BRAND + 6.6
 BG, OUT_B, IN_B = "#EFE7DD", "#D9FDD3", "#FFFFFF"
 HEAD, TXT, META, TICK = "#F6F6F6", "#111B21", "#667781", "#53BDEB"
 
@@ -28,7 +34,19 @@ def emoji_surface(ch, px=160):
     return cairo.ImageSurface.create_from_png(b)
 
 SAD = emoji_surface("😔")
-STICKER = cairo.ImageSurface.create_from_png(os.path.join(HERE, "assets", "robots_v2", "numi_b04.png"))
+HEART = emoji_surface("💛", 60)
+AVATAR = cairo.ImageSurface.create_from_png(os.path.join(HERE, "assets", "sticker", "perfil_hija.png"))
+_FR = None
+def sticker_frame(i):
+    """Cuadros del sticker en memoria (se decodifican una sola vez)."""
+    global _FR
+    if _FR is None:
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", STK_FILE, "-f", "rawvideo", "-pix_fmt", "bgra", "-"],
+                             capture_output=True, check=True).stdout
+        n = len(raw) // (STK_W * STK_H * 4)
+        _FR = [bytearray(raw[k * STK_W * STK_H * 4:(k + 1) * STK_W * STK_H * 4]) for k in range(n)]
+    i = max(0, min(len(_FR) - 1, i))
+    return cairo.ImageSurface.create_for_data(_FR[i], cairo.FORMAT_ARGB32, STK_W, STK_H)
 
 def blit(c, surf, x, y, w, alpha=1.0, rot=0.0, sx=1.0, sy=1.0):
     k = w / surf.get_width()
@@ -77,9 +95,11 @@ def header(c):
     status_bar(c)
     c.set_line_width(6); c.set_line_cap(cairo.LINE_CAP_ROUND); c.set_source_rgba(*hexc(TXT))
     c.move_to(70, 140); c.line_to(48, 165); c.line_to(70, 190); c.stroke()
-    c.arc(160, 165, 50, 0, 2 * math.pi); c.set_source_rgba(*hexc("#F7C7D9")); c.fill()
-    txt(c, "H", 160, 182, 44, "#B0336B", bold=True, align="c")
-    txt(c, "Hijita de mi corazón 💛"[:-2], 235, 158, 42, TXT, bold=True)
+    c.save(); c.arc(160, 165, 52, 0, 2 * math.pi); c.clip()   # foto de perfil
+    c.translate(108, 113); c.scale(104 / AVATAR.get_width(), 104 / AVATAR.get_height())
+    c.set_source_surface(AVATAR); c.get_source().set_filter(cairo.FILTER_BEST); c.paint(); c.restore()
+    wn = txt(c, "Hijita de mi corazón", 235, 158, 42, TXT, bold=True)
+    blit(c, HEART, 235 + wn + 30, 144, 40)
     txt(c, "en línea", 235, 200, 30, META)
     for i, x in enumerate((W - 240, W - 140)):
         c.set_source_rgba(*hexc(TXT)); c.set_line_width(5)
@@ -123,37 +143,34 @@ def input_bar(c):
     rrect(c, W - 102, H - 128, 24, 44, 12); c.set_source_rgb(1, 1, 1); c.fill()
     c.set_line_width(5); c.set_source_rgb(1, 1, 1); c.arc(W - 90, H - 98, 22, 0.2, math.pi - 0.2); c.stroke()
 
-STK = (300, 1060, 430)   # centro x, centro y y tamaño del sticker
+STK = (380, 1030, 640)   # centro x, centro y y ancho del sticker
 
 def chat(c, t):
     wallpaper(c); header(c)
     date_chip(c, 300, "HOY")
     y = msg_out(c, 400, ["Hijita, ¿cómo te fue", "en el examen de mate?"], "12:38")
     y = msg_out(c, y, ["Hoy les entregaban la nota, ¿no?"], "12:38", tail=False)
-    # sticker con sonido de la hija (sin burbuja, como los stickers)
-    cx, cy, s = STK
-    playing = prog(t, T_TAP + 0.15, T_TAP + 3.0)
-    wob = 0.06 * math.sin(t * 22) * (0 < playing < 1)
-    squash = 1 + 0.05 * math.sin(t * 15) * (0 < playing < 1)
-    blit(c, STICKER, cx, cy, s * 0.82, rot=wob, sx=1 / squash, sy=squash)
-    if 0 < playing < 1:   # lágrimas
-        for i in range(4):
-            p = (t * 1.6 + i * 0.25) % 1
-            for side in (-1, 1):
-                tx, ty = cx + side * 70, cy - 60 + 230 * p
-                c.move_to(tx, ty - 18); c.curve_to(tx + 12, ty, tx + 12, ty + 12, tx, ty + 14)
-                c.curve_to(tx - 12, ty + 12, tx - 12, ty, tx, ty - 18)
-                c.set_source_rgba(0.35, 0.7, 1, 0.85 * (1 - p)); c.fill()
+    # sticker con sonido de la hija: video con esquinas redondeadas, sin burbuja
+    cx, cy, sw = STK
+    sh = sw * STK_H / STK_W
+    play = t - (T_TAP + 0.1)
+    fi = int(play * 30) if 0 <= play < STK_DUR else 0
+    x0, y0 = cx - sw / 2, cy - sh / 2
+    rrect(c, x0, y0 + 4, sw, sh, 28); c.set_source_rgba(0, 0, 0, 0.12); c.fill()
+    c.save(); rrect(c, x0, y0, sw, sh, 28); c.clip()
+    c.translate(x0, y0); c.scale(sw / STK_W, sh / STK_H); c.set_source_surface(sticker_frame(fi))
+    c.get_source().set_filter(cairo.FILTER_BEST); c.paint(); c.restore()
+    playing = 0 <= play < STK_DUR
     # insignia de 'sticker con sonido'
-    bx, by = cx + s * 0.36, cy + s * 0.42
+    bx, by = x0 + sw - 50, y0 + sh - 50
     c.arc(bx, by, 34, 0, 2 * math.pi); c.set_source_rgba(0, 0, 0, 0.55); c.fill()
     c.move_to(bx - 14, by - 8); c.line_to(bx - 4, by - 8); c.line_to(bx + 8, by - 18); c.line_to(bx + 8, by + 18)
     c.line_to(bx - 4, by + 8); c.line_to(bx - 14, by + 8); c.close_path(); c.set_source_rgb(1, 1, 1); c.fill()
-    if 0 < playing < 1:
+    if playing:
         for r in (1, 2):
             a = 0.5 + 0.5 * math.sin(t * 10 - r)
             c.arc(bx + 6, by, 10 + r * 9, -0.7, 0.7); c.set_line_width(3); c.set_source_rgba(1, 1, 1, a); c.stroke()
-    txt(c, "12:40", cx + s * 0.05, cy + s * 0.56, 26, META, align="c")
+    txt(c, "12:40", x0 + sw - 10, y0 + sh + 40, 26, META, align="r")
     # respuesta de mamá: solo la carita triste (emoji grande, sin burbuja)
     if t >= T_SAD:
         k = pop(t, T_SAD, 0.45)
@@ -173,16 +190,19 @@ def chat(c, t):
 # ---------- cierre de marca ----------
 def draw(c, t):
     # cámara: leve acercamiento al sticker y luego a la carita triste
-    z = 1 + 0.06 * ease_in_out(prog(t, 0, T_TAP)) + 0.08 * ease_in_out(prog(t, T_SAD - 0.3, T_Q))
-    fx = STK[0] + (W - 190 - STK[0]) * ease_in_out(prog(t, T_SAD - 0.3, T_Q - 0.3))
-    fy = STK[1] + (1450 - STK[1]) * ease_in_out(prog(t, T_SAD - 0.3, T_Q - 0.3))
+    zin = ease_in_out(prog(t, T_TAP - 0.2, T_TAP + 0.5))
+    zmid = ease_in_out(prog(t, T_SAD - 0.6, T_SAD))
+    z = 1 + 0.3 * zin - 0.14 * zmid
+    tx = STK[0] + (W - 190 - STK[0]) * zmid; ty = STK[1] + (1450 - STK[1]) * zmid
+    f = min(1, (z - 1) / 0.16) if z > 1 else 0
+    fx = W / 2 + (tx - W / 2) * f; fy = H / 2 + (ty - H / 2) * f
+    fx = clamp(fx, W / (2 * z), W - W / (2 * z)); fy = clamp(fy, H / (2 * z), H - H / (2 * z))   # sin salir de la pantalla
     if t < T_Q + 0.6:
-        c.save(); c.translate(W / 2, H / 2); c.scale(z, z); c.translate(-(W / 2 + (fx - W / 2) * (z - 1) / z * 4),
-                                                                    -(H / 2 + (fy - H / 2) * (z - 1) / z * 4))
+        c.save(); c.translate(W / 2, H / 2); c.scale(z, z); c.translate(-fx, -fy)
         chat(c, t); c.restore()
     if t >= T_Q:
         d = ease_in_out(prog(t, T_Q, T_Q + 0.5))
-        c.rectangle(0, 0, W, H); c.set_source_rgba(*hexc(rm.PURPLE2, 0.94 * d)); c.paint()
+        c.rectangle(0, 0, W, H); c.set_source_rgba(*hexc(rm.PURPLE2, 0.94 * d)); c.fill()
         # '¿Que no te pase?' con el estilo de título que les gusta
         out = ease_in_out(prog(t, T_BRAND + 1.8, T_BRAND + 2.2))
         for i, (s_, size, col) in enumerate((("¿Que no", 150, WHITE), ("te pase?", 170, "#FDE40C"))):
@@ -224,7 +244,11 @@ def tink():
 def build_audio(path, dur, *_):
     n = int(dur * SR); mix = np.zeros(n + 4 * SR); tt = np.arange(n) / SR
     add(mix, sfx("pop", 0) * 0.5, T_TAP)
-    add(mix, sad_trombone(), T_TAP + 0.15)
+    sw = STK_FILE.replace(".mp4", ".wav")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", STK_FILE, "-ac", "1", "-ar", str(SR), "-af", "loudnorm=I=-14:TP=-1.5", sw], check=True)
+    with wave.open(sw) as w_:
+        snd = np.frombuffer(w_.readframes(w_.getnframes()), np.int16).astype(float) / 32768
+    add(mix, snd * 0.95, T_TAP + 0.1)
     add(mix, tink(), T_SAD)
     add(mix, sfx("whoosh", 0) * 0.6, T_Q); add(mix, sfx("boom", 0) * 0.6, T_Q + 0.3)
     add(mix, sfx("whoosh", 0) * 0.5, T_BRAND); add(mix, sfx("success", 1) * 0.5, T_BRAND + 0.4)
@@ -240,5 +264,7 @@ if __name__ == "__main__":
     kit.build_audio = build_audio
     kit.logo = lambda *a, **k: None          # sin pestaña de logo encima del chat
     kit.draw_symbols = lambda *a, **k: None
-    kit.make_background = lambda: cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    def _bg():   # fondo opaco: así cada cuadro empieza limpio
+        sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); cc = cairo.Context(sf); cc.set_source_rgb(0, 0, 0); cc.paint(); return sf
+    kit.make_background = _bg
     kit.run("chat_examen", DUR, draw, [])
