@@ -205,8 +205,8 @@ def draw(c, t):
         c.rectangle(0, 0, W, H); c.set_source_rgba(*hexc(rm.PURPLE2, 0.94 * d)); c.fill()
         # '¿Que no te pase?' con el estilo de título que les gusta
         out = ease_in_out(prog(t, T_BRAND + 1.8, T_BRAND + 2.2))
-        for i, (s_, size, col) in enumerate((("¿Que no", 150, WHITE), ("te pase?", 170, "#FDE40C"))):
-            k = pop(t, T_Q + 0.3 + i * 0.25, 0.5) * (1 - out)
+        for i, (s_, size, col) in enumerate((("¡Que no", 150, WHITE), ("te pase!", 170, "#FDE40C"))):
+            k = pop(t, T_Q + 0.3 + i * 0.3, 0.32) * (1 - out)   # pop rápido y con rebote
             if k <= 0.001: continue
             yy = 760 + i * 190 - 360 * ease_in_out(prog(t, T_BRAND - 0.2, T_BRAND + 0.4))
             c.save(); c.translate(W / 2, yy); c.rotate(-0.04 + 0.02 * math.sin(t * 5 + i)); sc(c, k)
@@ -250,7 +250,8 @@ def build_audio(path, dur, *_):
         snd = np.frombuffer(w_.readframes(w_.getnframes()), np.int16).astype(float) / 32768
     add(mix, snd * 0.95, T_TAP + 0.1)
     add(mix, tink(), T_SAD)
-    add(mix, sfx("whoosh", 0) * 0.6, T_Q); add(mix, sfx("boom", 0) * 0.6, T_Q + 0.3)
+    add(mix, sfx("whoosh", 0) * 0.6, T_Q)
+    add(mix, sfx("pop", 0) * 0.8, T_Q + 0.3); add(mix, sfx("pop", 2) * 0.8, T_Q + 0.6)
     add(mix, sfx("whoosh", 0) * 0.5, T_BRAND); add(mix, sfx("success", 1) * 0.5, T_BRAND + 0.4)
     mus = music_pop(dur, transpose=0, bpm=120)
     mlev = np.clip((tt - T_Q) / 0.3, 0, 1) * 0.42 * np.clip((dur - tt) / 1.2, 0, 1)
