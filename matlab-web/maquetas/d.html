@@ -104,6 +104,12 @@ body.f-morado .frase .btn-morado{background:transparent;box-shadow:inset 0 0 0 2
 .btn-rojo{background:#ed1c26;color:#fff}.btn-verde{background:#22c55e;color:#fff}
 .cab .btn{padding:.7em 1.3em}
 @media(max-width:900px){.cab .btn-verde{display:none}}
+
+.bn{display:none}.bn.on{display:block}
+.fl{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:rgba(16,44,85,.75);color:#fff;font-size:1.3rem;cursor:pointer;z-index:2}
+.fl.izq{left:14px}.fl.der{right:14px}
+.puntos i{cursor:pointer}.puntos i.on{width:28px;background:#fff}
+.puntos i:first-child{width:10px;background:rgba(255,255,255,.55)}.puntos i.on:first-child{width:28px;background:#fff}
 </style>
 </head>
 <body>
@@ -115,10 +121,14 @@ body.f-morado .frase .btn-morado{background:transparent;box-shadow:inset 0 0 0 2
   <a class="btn btn-rojo" href="#">📅 Reserva tu clase</a><a class="btn btn-verde" href="#">Contáctanos</a>
 </div></header>
 
-<section class="banners">
-  <picture><source media="(max-width:700px)" srcset="/img/banners/power-movil.webp"><img src="/img/banners/power.webp" alt="matLab Power: refuerza las mates paso a paso"></picture>
-  <div class="puntos" aria-hidden="true"><i></i><i></i></div>
+<section class="banners" id="banners">
+  <picture class="bn on"><source media="(max-width:700px)" srcset="/img/banners/power-movil.webp"><img src="/img/banners/power.webp" alt="matLab Power"></picture>
+  <picture class="bn"><source media="(max-width:700px)" srcset="/img/banners/elite-movil.webp"><img src="/img/banners/elite.webp" alt="matLab Élite"></picture>
+  <picture class="bn"><img src="/img/banners/finanzas.webp" alt="matLab Finanzas"></picture>
+  <button class="fl izq" data-d="-1" aria-label="Anterior">❮</button><button class="fl der" data-d="1" aria-label="Siguiente">❯</button>
+  <div class="puntos"><i></i><i></i><i></i></div>
 </section>
+<script>{const b=document.getElementById("banners"),s=[...b.querySelectorAll(".bn")],d=[...b.querySelectorAll(".puntos i")];let n=0;const ir=k=>{n=(k+s.length)%s.length;s.forEach((x,i)=>x.classList.toggle("on",i===n));d.forEach((x,i)=>x.classList.toggle("on",i===n))};b.querySelectorAll(".fl").forEach(x=>x.onclick=()=>ir(n+ +x.dataset.d));d.forEach((x,i)=>x.onclick=()=>ir(i));ir(+(new URLSearchParams(location.search).get("b")||0));setInterval(()=>ir(n+1),6000)}</script>
 
 <section class="frase color2"><div class="ancho">
   <h1>¿Tu hijo se <span class="m">bloquea</span> con las mates?<br>No necesita presión, necesita <span class="w">acompañamiento</span></h1>
