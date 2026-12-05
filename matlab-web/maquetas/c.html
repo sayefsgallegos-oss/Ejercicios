@@ -87,6 +87,18 @@ h2 b{font-weight:700;color:var(--morado)}
 .ctrl{position:absolute;left:50%;bottom:1rem;transform:translateX(-50%);display:flex;align-items:center;gap:.7rem;background:#fff;border-radius:999px;padding:.3rem .6rem;box-shadow:0 6px 18px rgba(85,46,143,.12)}
 .ctrl button{border:0;background:none;font-size:1.4rem;color:var(--morado);cursor:pointer;width:32px;height:32px}
 .dots{display:flex;gap:.4rem}.dots i{width:9px;height:9px;border-radius:99px;background:#cfc4e6;cursor:pointer}.dots i.on{width:26px;background:var(--morado)}
+
+/* Portada con foto que se difumina (como la Propuesta A) */
+@media(min-width:901px){
+  .hero.carrusel{padding-top:0}
+  .carrusel .slide{position:relative;min-height:600px}
+  .carrusel .slide .ancho{position:static;grid-template-columns:minmax(0,560px);min-height:600px}
+  .carrusel .slide .ancho>div:first-child{position:relative;z-index:2}
+  .carrusel .foto{position:absolute;inset:0 0 0 auto;width:58%;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%);mask-image:linear-gradient(90deg,transparent 0,#000 30%)}
+  .carrusel .foto .pill{left:auto;right:28px;top:28px;bottom:auto}
+  .carrusel .slide[data-i="2"] .ancho{grid-template-columns:1.1fr 1fr}
+}
 </style>
 </head>
 <body>
