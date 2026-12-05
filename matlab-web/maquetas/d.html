@@ -97,19 +97,27 @@ body.f-morado .frase .btn-morado{background:transparent;box-shadow:inset 0 0 0 2
 .ia{background:rgba(255,255,255,.95);width:min(1180px,100% - 32px);margin:0 auto 3rem;border-radius:22px}
 .ia .ancho{width:100%;padding-inline:2rem}
 @media(max-width:900px){.progs{gap:12px}}
+
+.barra-sup{background:#102c55;color:#dbe8f7;font-size:.85rem}.barra-sup .ancho{display:flex;justify-content:flex-end;padding-block:.45rem}
+.cab{background:#0b9be3;box-shadow:none}
+.cab nav a{color:#fff}.cab nav a:hover{background:rgba(255,255,255,.15);color:#ffcb0a}
+.btn-rojo{background:#ed1c26;color:#fff}.btn-verde{background:#22c55e;color:#fff}
+.cab .btn{padding:.7em 1.3em}
+@media(max-width:900px){.cab .btn-verde{display:none}}
 </style>
 </head>
 <body>
 <script>{const f=new URLSearchParams(location.search).get("fondo");if(f)document.body.classList.add("f-"+f)}</script>
+<div class="barra-sup"><div class="ancho">Portal para Padres</div></div>
 <header class="cab"><div class="ancho">
-  <a class="logo" href="#"><img src="/img/logo-matlab.webp" alt="matLab"></a>
-  <nav><a href="#">Programas</a><a href="#">Cómo funciona</a><a href="#">Mateverano</a><a href="#">Equipo</a></nav>
-  <a class="btn btn-morado" href="#">Reserva tu clase</a>
+  <a class="logo" href="#"><img src="/img/logo-matlab-14.webp" alt="matLab 14 años" style="width:auto;height:64px"></a>
+  <nav><a href="#">Inicio</a><a href="#">Programas ▾</a><a href="#">☀️ Mateverano</a><a href="#">Nosotros</a></nav>
+  <a class="btn btn-rojo" href="#">📅 Reserva tu clase</a><a class="btn btn-verde" href="#">Contáctanos</a>
 </div></header>
 
 <section class="banners">
   <picture><source media="(max-width:700px)" srcset="/img/banners/power-movil.webp"><img src="/img/banners/power.webp" alt="matLab Power: refuerza las mates paso a paso"></picture>
-  <div class="puntos" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="puntos" aria-hidden="true"><i></i><i></i></div>
 </section>
 
 <section class="frase color2"><div class="ancho">

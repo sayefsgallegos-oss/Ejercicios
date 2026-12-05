@@ -78,6 +78,15 @@ h2 b{font-weight:700;color:var(--morado)}
 .p-sos{background:#fff5f5}
 @media(max-width:900px){.hero .ancho{grid-template-columns:1fr}.matti{width:96px;right:-6px;bottom:-24px}}
 @media(max-width:520px){.botones .btn{width:100%}h1{font-size:2.05rem}}
+
+.carrusel{position:relative;padding-bottom:4.5rem}
+.slide{display:none}.slide.activa{display:block}
+.foto{margin:0;position:relative;border-radius:24px;overflow:hidden;box-shadow:0 24px 50px rgba(85,46,143,.18);aspect-ratio:4/3;border:6px solid #fff}
+.foto img{width:100%;height:100%;object-fit:cover;display:block}
+.pill{position:absolute;left:16px;bottom:16px;background:#fff;color:var(--morado);font-weight:600;font-size:.9rem;padding:.4rem .9rem;border-radius:999px;box-shadow:0 8px 18px rgba(0,0,0,.12)}
+.ctrl{position:absolute;left:50%;bottom:1rem;transform:translateX(-50%);display:flex;align-items:center;gap:.7rem;background:#fff;border-radius:999px;padding:.3rem .6rem;box-shadow:0 6px 18px rgba(85,46,143,.12)}
+.ctrl button{border:0;background:none;font-size:1.4rem;color:var(--morado);cursor:pointer;width:32px;height:32px}
+.dots{display:flex;gap:.4rem}.dots i{width:9px;height:9px;border-radius:99px;background:#cfc4e6;cursor:pointer}.dots i.on{width:26px;background:var(--morado)}
 </style>
 </head>
 <body>
@@ -88,7 +97,26 @@ h2 b{font-weight:700;color:var(--morado)}
   <a class="btn btn-morado" href="#">Reserva tu clase</a>
 </div></header>
 
-<section class="hero"><div class="ancho">
+<section class="hero carrusel">
+<div class="slide activa" data-i="0"><div class="ancho">
+  <div>
+    <span class="eti">Clases virtuales en vivo · 1 a 1</span>
+    <h1>Clases en vivo, con un tutor que <b>acompaña de verdad.</b></h1>
+    <p class="lead">Matemática y finanzas para primaria y secundaria. Tu hijo aprende por videollamada con su tutor y tú ves su avance en cada informe.</p>
+    <div class="botones"><a class="btn btn-morado" href="#">Elige un horario y reserva</a><a class="btn btn-borde" href="#">Ver cómo funciona</a></div>
+  </div>
+  <figure class="foto"><img src="/img/opcion-a/portada-clase-virtual.webp" alt="Alumna en clase virtual en vivo con su tutora"><span class="pill">● Clase en vivo · 1 a 1</span></figure>
+</div></div>
+<div class="slide" data-i="1"><div class="ancho">
+  <div>
+    <span class="eti">☀️ Verano 2027 · Mateverano</span>
+    <h1>Este verano, <b>llega con ventaja</b> al próximo año.</h1>
+    <p class="lead">Talleres en vivo de cálculo mental, finanzas, razonamiento matemático y listos para el cole. Turnos mañana, tarde y noche.</p>
+    <div class="botones"><a class="btn btn-morado" href="#">Asegura su cupo 2027</a><a class="btn btn-borde" href="#">Ver los cursos</a></div>
+  </div>
+  <figure class="foto"><img src="/img/opcion-a/prog-mateinnovando.webp" alt="Alumnos en un taller grupal virtual"><span class="pill">Grupos pequeños</span></figure>
+</div></div>
+<div class="slide" data-i="2"><div class="ancho">
   <div>
     <span class="eti">Clases virtuales en vivo · 1 a 1</span>
     <h1>¿Tu hijo se <b>bloquea</b> con las mates? No necesita presión, necesita <b>acompañamiento.</b></h1>
@@ -110,7 +138,10 @@ h2 b{font-weight:700;color:var(--morado)}
     <p class="nota-ej">Así le llega a cada familia el recordatorio de su clase.</p>
     <img class="matti" src="/img/mascotas/matti02.webp" alt="">
   </div>
-</div></section>
+</div></div>
+<div class="ctrl"><button type="button" data-d="-1" aria-label="Anterior">‹</button><span class="dots"><i class="on"></i><i></i><i></i></span><button type="button" data-d="1" aria-label="Siguiente">›</button></div>
+</section>
+<script>{const c=document.querySelector(".carrusel"),sl=[...c.querySelectorAll(".slide")],d=[...c.querySelectorAll(".dots i")];let n=0;const ir=k=>{n=(k+sl.length)%sl.length;sl.forEach((x,i)=>x.classList.toggle("activa",i===n));d.forEach((x,i)=>x.classList.toggle("on",i===n))};c.querySelectorAll(".ctrl button").forEach(b=>b.onclick=()=>ir(n+ +b.dataset.d));d.forEach((x,i)=>x.onclick=()=>ir(i));const q=new URLSearchParams(location.search).get("s");if(q)ir(+q);}</script>
 
 <section class="ia"><div class="ancho">
   <img src="/img/mascotas/matti-cel.webp" alt="">
