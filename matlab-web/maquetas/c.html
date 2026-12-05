@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuesta C · Comunicado | matLab</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+<style>
+/* PROPUESTA C · "Comunicado": blanco, morado de marca, franja de los 8 colores del logo */
+:root{
+  --morado:#552e8f; --morado-claro:#efeaf8; --tinta:#1d1530; --suave:#6b6380; --linea:#e7e2f0;
+  --rojo:#ed1c26; --naranja:#f7941c; --amarillo:#ffcb0a; --verde-lima:#9fcb3c; --verde:#038f4c; --celeste:#06aeec; --rosa:#ec008d;
+  --power:#f2901f; --finanzas:#9bcb3b; --elite:#06aeec; --verano:#ffcb0a; --sos:#ed1c26;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.6 "Poppins",system-ui,sans-serif;color:var(--tinta);background:#fff}
+a{color:inherit}
+.franja{height:8px;background:linear-gradient(90deg,var(--rojo) 0 12.5%,var(--naranja) 0 25%,var(--amarillo) 0 37.5%,var(--verde-lima) 0 50%,var(--verde) 0 62.5%,var(--celeste) 0 75%,var(--rosa) 0 87.5%,var(--morado) 0)}
+.ancho{width:min(1180px,100% - 32px);margin-inline:auto}
+/* cabecera */
+.cab{border-bottom:1px solid var(--linea);background:#fff;position:sticky;top:0;z-index:5}
+.cab .ancho{display:flex;align-items:center;gap:1.5rem;padding-block:.8rem}
+.logo{display:flex;align-items:center;gap:.6rem;text-decoration:none;font-weight:700;font-size:1.5rem;color:var(--morado)}
+.logo img{width:46px;height:46px}
+nav{display:flex;gap:.3rem;margin-left:auto}
+nav a{text-decoration:none;font-weight:500;padding:.5rem .8rem;border-radius:10px;color:var(--tinta)}
+nav a:hover{background:var(--morado-claro);color:var(--morado)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;padding:.8em 1.5em;border-radius:12px;font:600 1rem "Poppins",sans-serif;text-decoration:none;border:0;cursor:pointer;white-space:nowrap}
+.btn-morado{background:var(--morado);color:#fff}
+.btn-borde{background:#fff;color:var(--morado);box-shadow:inset 0 0 0 2px var(--morado)}
+@media(max-width:900px){nav{display:none}.cab .btn{margin-left:auto;padding:.65em 1em}}
+/* portada */
+.hero{padding-block:clamp(2.5rem,6vw,5rem)}
+.hero .ancho{display:grid;grid-template-columns:1.1fr 1fr;gap:3rem;align-items:center}
+.eti{display:inline-block;background:var(--morado-claro);color:var(--morado);font-weight:600;font-size:.85rem;padding:.35rem .9rem;border-radius:999px;margin-bottom:1.2rem}
+h1{margin:0 0 1rem;font-size:clamp(2.1rem,4.4vw,3.4rem);line-height:1.1;letter-spacing:-.02em;font-weight:300}
+h1 b{font-weight:700;color:var(--morado)}
+.lead{font-size:1.1rem;color:var(--suave);margin:0 0 1.8rem;max-width:34em}
+.botones{display:flex;gap:.8rem;flex-wrap:wrap}
+/* tarjeta tipo correo */
+.correo{position:relative;background:#f4f1fa;border-radius:22px;padding:1.4rem}
+.carta{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 18px 40px rgba(85,46,143,.14)}
+.carta-in{padding:1.4rem 1.5rem 1.6rem}
+.carta h3{margin:0;text-align:center;color:var(--morado);font-size:1.4rem}
+.carta .fecha{text-align:center;color:var(--suave);font-size:.85rem;margin:0 0 1rem}
+.clase{border:1px solid var(--linea);border-left:6px solid var(--celeste);border-radius:12px;padding:1rem 1.1rem}
+.clase b{display:block;font-size:1.8rem;color:var(--morado);line-height:1.1}
+.clase strong{display:block}
+.clase small{color:var(--suave)}
+.entrar{display:block;margin-top:.9rem;background:var(--morado);color:#fff;text-align:center;font-weight:700;padding:.75rem;border-radius:10px;letter-spacing:.02em}
+.aviso{margin-top:.9rem;background:var(--morado-claro);color:var(--morado);border-radius:10px;padding:.7rem .9rem;font-size:.85rem}
+.informe{display:inline-block;margin-top:.9rem;border:2px solid var(--morado);border-radius:10px;padding:.45rem .9rem;color:var(--morado);font-weight:600;font-size:.9rem}
+.matti{position:absolute;right:-26px;bottom:-30px;width:130px;filter:drop-shadow(0 12px 18px rgba(0,0,0,.18))}
+.nota-ej{font-size:.75rem;color:var(--suave);text-align:center;margin:.8rem 0 0}
+/* IA */
+.ia{background:var(--morado);color:#fff}
+.ia .ancho{display:flex;align-items:center;gap:1.5rem;padding-block:1.4rem;flex-wrap:wrap}
+.ia img{width:70px}
+.ia p{margin:0;flex:1;min-width:240px}
+.ia b{font-size:1.2rem;display:block}
+.ia .btn{background:#fff;color:var(--morado)}
+/* programas */
+.secc{padding-block:clamp(3rem,6vw,4.5rem)}
+h2{font-size:clamp(1.7rem,3vw,2.3rem);font-weight:300;margin:0 0 .4rem;letter-spacing:-.01em}
+h2 b{font-weight:700;color:var(--morado)}
+.sub{color:var(--suave);margin:0 0 2rem}
+.progs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}
+.prog{border:1px solid var(--linea);border-left:6px solid var(--c);border-radius:14px;padding:1.2rem 1.2rem 1.3rem;background:#fff;display:flex;flex-direction:column}
+.prog small{font-weight:600;color:var(--c);font-size:.8rem}
+.prog h3{margin:.2rem 0 .4rem;font-size:1.2rem}
+.prog p{margin:0 0 1rem;color:var(--suave);font-size:.92rem;flex:1}
+.prog a{font-weight:600;color:var(--morado);text-decoration:none}
+.p-sos{background:#fff5f5}
+@media(max-width:900px){.hero .ancho{grid-template-columns:1fr}.matti{width:96px;right:-6px;bottom:-24px}}
+@media(max-width:520px){.botones .btn{width:100%}h1{font-size:2.05rem}}
+</style>
+</head>
+<body>
+<div class="franja"></div>
+<header class="cab"><div class="ancho">
+  <a class="logo" href="#"><img src="/img/logo-matlab.webp" alt="">matLab</a>
+  <nav><a href="#">Programas</a><a href="#">Cómo funciona</a><a href="#">Mateverano</a><a href="#">Equipo</a></nav>
+  <a class="btn btn-morado" href="#">Reserva tu clase</a>
+</div></header>
+
+<section class="hero"><div class="ancho">
+  <div>
+    <span class="eti">Clases virtuales en vivo · 1 a 1</span>
+    <h1>¿Tu hijo se <b>bloquea</b> con las mates? No necesita presión, necesita <b>acompañamiento.</b></h1>
+    <p class="lead">Matemática y finanzas para primaria y secundaria, con un tutor que lo acompaña clase a clase. Tú recibes cada recordatorio y ves su avance en línea.</p>
+    <div class="botones"><a class="btn btn-morado" href="#">Reserva su primera clase</a><a class="btn btn-borde" href="#">Ver programas</a></div>
+  </div>
+  <div class="correo">
+    <div class="carta">
+      <div class="franja"></div>
+      <div class="carta-in">
+        <h3>¡Hoy tiene clase!</h3>
+        <p class="fecha">miércoles 2 de diciembre</p>
+        <div class="clase"><b>5:00 pm</b><strong>Matemática</strong><small>con su tutor</small><span class="entrar">▶ ENTRAR A LA CLASE</span></div>
+        <div class="aviso">Te sugerimos entrar unos minutos antes.</div>
+        <span class="informe">📊 Ver el informe de avance</span>
+      </div>
+      <div class="franja"></div>
+    </div>
+    <p class="nota-ej">Así le llega a cada familia el recordatorio de su clase.</p>
+    <img class="matti" src="/img/mascotas/matti02.webp" alt="">
+  </div>
+</div></section>
+
+<section class="ia"><div class="ancho">
+  <img src="/img/mascotas/matti-cel.webp" alt="">
+  <p><b>Nueva IA matLab · 24/7 para ti</b>Tu hijo resuelve sus dudas de problemas a cualquier hora, paso a paso.</p>
+  <a class="btn" href="#">Conocer la IA</a>
+</div></section>
+
+<section class="secc"><div class="ancho">
+  <h2>Elige el programa <b>que necesita</b></h2>
+  <p class="sub">Clases 100% virtuales, en vivo, para primaria y secundaria.</p>
+  <div class="progs">
+    <article class="prog" style="--c:var(--power)"><small>Individual</small><h3>matLab Power</h3><p>Aprende a su ritmo y con confianza.</p><a href="#">Ver programa →</a></article>
+    <article class="prog" style="--c:var(--elite)"><small>Individual · todo el año</small><h3>matLab Élite</h3><p>Desbloquea su potencial matemático.</p><a href="#">Ver programa →</a></article>
+    <article class="prog" style="--c:var(--finanzas)"><small>Taller</small><h3>matLab Finanzas</h3><p>Prende su chip financiero con nosotros.</p><a href="#">Ver programa →</a></article>
+    <article class="prog" style="--c:var(--verano)"><small>☀️ Verano 2027</small><h3>Mateverano</h3><p>Cálculo mental, finanzas, razonamiento y listos para el cole.</p><a href="#">Ver talleres →</a></article>
+    <article class="prog p-sos" style="--c:var(--sos)"><small>Urgente</small><h3>Clases S.O.S.</h3><p>¿Examen mañana? Te ayudamos hoy.</p><a href="#">Reservar ya →</a></article>
+  </div>
+</div></section>
+<div class="franja"></div>
+</body>
+</html>
