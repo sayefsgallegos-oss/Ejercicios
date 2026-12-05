@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- Plantilla para generar banners al estilo Power / Élite.
+     Uso: banner.html?p=finanzas  o  banner.html?p=verano   (agregar &m=1 para la versión celular)
+     Se fotografía con Playwright a 1920x711 (escritorio) o 900x1071 (celular). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;0,800;1,800;1,900&display=swap">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:100%;height:100%;overflow:hidden}
+body{font-family:"Montserrat",sans-serif;color:#fff}
+.b{position:relative;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 70% 40%,var(--c1),var(--c2) 75%);
+  background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px),radial-gradient(ellipse at 70% 40%,var(--c1),var(--c2) 75%);background-size:48px 48px,48px 48px,100% 100%}
+.onda{position:absolute;left:0;right:0;bottom:0;height:34%;background:var(--onda);border-radius:60% 40% 0 0/40% 60% 0 0;opacity:.55}
+.ast{position:absolute;fill:var(--ast)}
+.foto{position:absolute;filter:drop-shadow(0 0 0 #fff) drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(0 20px 30px rgba(0,0,0,.22))}
+.txt{position:absolute;text-align:center}
+.titulo{font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--tit);text-shadow:0 8px 24px rgba(0,0,0,.12)}
+.titulo u{text-decoration:none;position:relative;display:inline-block}
+.titulo u::after{content:"";position:absolute;left:3%;right:3%;bottom:-.08em;height:.09em;border-radius:99px;background:var(--subr);transform:rotate(-1deg)}
+.regla{height:5px;background:var(--regla);border-radius:3px;margin:.45em 0 .5em}
+.pildora{display:inline-block;background:var(--pbg);color:var(--ptx);font-weight:900;font-style:italic;border-radius:999px;letter-spacing:-.01em;box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.sub{font-weight:500;color:var(--subc);margin-top:.5em}
+.pies{position:absolute;display:flex;gap:28px;align-items:center}
+.virt{display:flex;align-items:center;gap:14px}
+.virt span{background:var(--vbg);color:var(--vtx);font-weight:600;border-radius:999px;padding:.28em 1em}
+.contacto{background:#fff;color:#1b2a5a;border-radius:999px;display:flex;align-items:center;gap:22px;box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.contacto div{line-height:1.15;white-space:nowrap}
+.virt span{white-space:nowrap}
+.contacto b{display:block;font-weight:800}
+.contacto i{width:2px;height:54px;background:#cfd6e4}
+.contacto svg{fill:var(--c2)}
+/* ---------- escritorio ---------- */
+.d .foto{left:20px;bottom:0;height:94%;max-width:33%;object-fit:contain;object-position:bottom left}
+.d .txt{left:36%;right:3%;top:13%}
+.d .titulo{font-size:118px;white-space:nowrap}
+.d .pildora{font-size:56px;padding:.08em .6em}
+.d .sub{font-size:30px}
+.d .pies{left:37%;right:3%;bottom:8%;justify-content:space-between}
+.d .virt span{font-size:32px}
+.d .contacto{font-size:28px;padding:14px 34px}
+/* ---------- celular ---------- */
+.m .txt{left:5%;right:5%;top:11%}
+.m .titulo{font-size:118px}
+.m .pildora{font-size:46px;padding:.1em .6em}
+.m .sub{font-size:30px;max-width:16em;margin-inline:auto}
+.m .foto{left:-10px;bottom:0;height:42%}
+.m .pies{right:4%;bottom:30%;flex-direction:column;align-items:flex-end;gap:20px}
+.m .virt span{font-size:30px}
+.m .contacto{font-size:26px;padding:14px 30px}
+</style>
+</head>
+<body>
+<div class="b" id="b">
+  <div class="onda"></div>
+  <svg class="ast" id="ast1" viewBox="0 0 200 200"><g stroke-linecap="round"><path id="astp"/></g></svg>
+  <svg class="ast" id="ast2" viewBox="0 0 200 200"></svg>
+  <img class="foto" id="foto" alt="">
+  <div class="txt">
+    <div class="titulo" id="titulo"></div>
+    <div class="regla"></div>
+    <span class="pildora" id="pildora"></span>
+    <p class="sub" id="sub"></p>
+  </div>
+  <div class="pies">
+    <div class="virt"><svg width="64" height="54" viewBox="0 0 64 54" fill="none" stroke="var(--vic)" stroke-width="3.5" stroke-linecap="round"><rect x="8" y="4" width="48" height="34" rx="3"/><path d="M2 46h60l-4 5H6z"/><circle cx="32" cy="17" r="6"/><path d="M22 33c2-6 6-8 10-8s8 2 10 8"/></svg><span>Clases 100% Virtuales</span></div>
+    <div class="contacto"><svg width="40" height="40" viewBox="0 0 200 200"><use href="#asterisco"/></svg><div>Aló matLab<b>920 000 506</b></div><i></i><svg width="40" height="40" viewBox="0 0 200 200"><use href="#asterisco"/></svg><div>Visítanos en<b>matlab_peru</b></div></div>
+  </div>
+</div>
+<svg width="0" height="0" style="position:absolute"><defs><g id="asterisco"><g transform="translate(100 100)"><rect x="-22" y="-92" width="44" height="184" rx="22"/><rect x="-22" y="-92" width="44" height="184" rx="22" transform="rotate(45)"/><rect x="-22" y="-92" width="44" height="184" rx="22" transform="rotate(90)"/><rect x="-22" y="-92" width="44" height="184" rx="22" transform="rotate(135)"/></g></g></defs></svg>
+<script>
+{
+  const q = new URLSearchParams(location.search), movil = q.get("m") === "1";
+  const P = {
+    finanzas: { c1: "#b4dc55", c2: "#86b92c", onda: "#a6d44a", ast: "rgba(255,255,255,.35)", tit: "#fff", subr: "#4d3188", regla: "#fff",
+      pbg: "#fff", ptx: "#4d3188", subc: "#fff", vbg: "#4d3188", vtx: "#fff", vic: "#fff",
+      foto: "/img/programas/financiero.webp",
+      titulo: 'matLab <u>Finanzas</u>', pildora: "Prende su chip financiero", sub: "Taller financiero para alumnos de 2.° de primaria a 5.° de secundaria." },
+    verano: { c1: "#ffd93d", c2: "#ffbe00", onda: "#ffe680", ast: "rgba(255,255,255,.45)", tit: "#4d3188", subr: "#ed1c26", regla: "#4d3188",
+      pbg: "#4d3188", ptx: "#fff", subc: "#3a2470", vbg: "#4d3188", vtx: "#fff", vic: "#4d3188",
+      foto: "/img/programas/mateverano.webp",
+      titulo: 'Mate<u>verano</u> 2027', pildora: "¡Asegura su cupo!", sub: "Cálculo mental · Finanzas · Razonamiento matemático · Listos para el cole" }
+  }[q.get("p") || "finanzas"];
+  const b = document.getElementById("b");
+  b.classList.add(movil ? "m" : "d");
+  for (const k of ["c1","c2","onda","ast","tit","subr","regla","pbg","ptx","subc","vbg","vtx","vic"]) b.style.setProperty("--" + k, P[k]);
+  document.getElementById("titulo").innerHTML = P.titulo;
+  document.getElementById("pildora").textContent = P.pildora;
+  document.getElementById("sub").textContent = P.sub;
+  document.getElementById("foto").src = P.foto;
+  // asteriscos grandes decorativos (como en Power y Élite)
+  const a1 = document.getElementById("ast1"), a2 = document.getElementById("ast2");
+  a1.innerHTML = a2.innerHTML = '<use href="#asterisco"/>';
+  Object.assign(a1.style, movil ? { width: "220px", right: "-60px", top: "-50px" } : { width: "260px", right: "-70px", top: "-60px" });
+  Object.assign(a2.style, movil ? { width: "120px", left: "30px", top: "40%" } : { width: "90px", left: "30%", top: "6%" });
+}
+</script>
+</body>
+</html>

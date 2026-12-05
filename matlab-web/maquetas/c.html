@@ -16,12 +16,14 @@
   --power:#f2901f; --finanzas:#9bcb3b; --elite:#06aeec; --verano:#ffcb0a; --sos:#ed1c26;
 }
 *{box-sizing:border-box;min-width:0}
-body{margin:0;font:16px/1.6 "Poppins",system-ui,sans-serif;color:var(--tinta);background:#fff}
+body{margin:0;font:16px/1.6 "Poppins",system-ui,sans-serif;color:var(--tinta);background:var(--fondo)}
+:root{--fondo:#f1f9fe}
+.hero{background:radial-gradient(900px 420px at 85% 10%,#ddf2fd,transparent 70%),radial-gradient(700px 380px at 5% 90%,#ece6f8,transparent 70%)}
 a{color:inherit}
 .franja{height:8px;background:linear-gradient(90deg,var(--rojo) 0 12.5%,var(--naranja) 0 25%,var(--amarillo) 0 37.5%,var(--verde-lima) 0 50%,var(--verde) 0 62.5%,var(--celeste) 0 75%,var(--rosa) 0 87.5%,var(--morado) 0)}
 .ancho{width:min(1180px,100% - 32px);margin-inline:auto}
 /* cabecera */
-.cab{border-bottom:1px solid var(--linea);background:#fff;position:sticky;top:0;z-index:5}
+.cab{border-bottom:1px solid #dcebf5;background:rgba(241,249,254,.92);backdrop-filter:blur(8px);position:sticky;top:0;z-index:5}
 .cab .ancho{display:flex;align-items:center;gap:1.5rem;padding-block:.8rem}
 .logo{display:flex;align-items:center;gap:.6rem;text-decoration:none;font-weight:700;font-size:1.5rem;color:var(--morado)}
 .logo img{width:46px;height:46px}
@@ -41,7 +43,7 @@ h1 b{font-weight:700;color:var(--morado)}
 .lead{font-size:1.1rem;color:var(--suave);margin:0 0 1.8rem;max-width:34em}
 .botones{display:flex;gap:.8rem;flex-wrap:wrap}
 /* tarjeta tipo correo */
-.correo{position:relative;background:#f4f1fa;border-radius:22px;padding:1.4rem}
+.correo{position:relative;background:rgba(255,255,255,.6);border-radius:22px;padding:1.4rem}
 .carta{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 18px 40px rgba(85,46,143,.14)}
 .carta-in{padding:1.4rem 1.5rem 1.6rem}
 .carta h3{margin:0;text-align:center;color:var(--morado);font-size:1.4rem}

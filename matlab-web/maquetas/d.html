@@ -74,28 +74,49 @@ nav a:hover{background:#f3f0fa;color:var(--morado)}
 .ia h2{margin:0;font-size:clamp(1.5rem,2.6vw,2rem);font-weight:300}
 .ia h2 b{color:var(--celeste);font-weight:700}
 .ia p{margin:.2rem 0 0;color:#5b546d}
+
+/* fondo de toda la página (variantes: ?fondo=celeste | morado | lavanda) */
+:root{--fondo:#06aeec}
+body{background-color:var(--fondo);background-image:linear-gradient(rgba(255,255,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.12) 1px,transparent 1px);background-size:28px 28px}
+body.f-morado{--fondo:#4d3188}
+body.f-lavanda{--fondo:#ece6f8;background-image:linear-gradient(rgba(77,49,136,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(77,49,136,.06) 1px,transparent 1px)}
+body.f-lavanda .frase{color:var(--tinta)} body.f-lavanda .frase .w{color:var(--morado)} body.f-lavanda .ia{background:#fff}
+.banners{position:relative;line-height:0}
+.banners img{width:100%;height:auto;display:block}
+.frase{color:#fff;padding-block:3rem 3.4rem;text-align:center}
+.frase h1{margin:0 auto;font-weight:300;font-size:clamp(2rem,4vw,3.2rem);line-height:1.1;letter-spacing:-.02em;max-width:22ch}
+.frase .m{font-weight:700;color:var(--morado);background:#fff;border-radius:12px;padding:0 .25em}
+.frase .w{font-weight:700}
+.frase .firma{margin:1.2rem 0 1.6rem;font-size:1.1rem}
+.frase .botones{justify-content:center}
+body.f-morado .frase .m{color:var(--morado)}
+body.f-morado .frase .firma b{color:var(--lima)}
+body.f-morado .frase .btn-morado{background:transparent;box-shadow:inset 0 0 0 2px #fff}
+.progs{width:min(1180px,100% - 32px);margin:0 auto 2.5rem;gap:14px}
+.tile{border-radius:22px;box-shadow:0 14px 30px rgba(0,0,0,.15)}
+.ia{background:rgba(255,255,255,.95);width:min(1180px,100% - 32px);margin:0 auto 3rem;border-radius:22px}
+.ia .ancho{width:100%;padding-inline:2rem}
+@media(max-width:900px){.progs{gap:12px}}
 </style>
 </head>
 <body>
+<script>{const f=new URLSearchParams(location.search).get("fondo");if(f)document.body.classList.add("f-"+f)}</script>
 <header class="cab"><div class="ancho">
   <a class="logo" href="#"><img src="/img/logo-matlab.webp" alt="matLab"></a>
   <nav><a href="#">Programas</a><a href="#">Cómo funciona</a><a href="#">Mateverano</a><a href="#">Equipo</a></nav>
   <a class="btn btn-morado" href="#">Reserva tu clase</a>
 </div></header>
 
-<section class="hero color">
-  <svg class="asterisco" viewBox="0 0 200 200" style="width:620px;left:-170px;top:-60px" aria-hidden="true"><g stroke-width="44"><line x1="100" y1="26" x2="100" y2="174"/><line x1="26" y1="100" x2="174" y2="100"/><line x1="48" y1="48" x2="152" y2="152"/><line x1="152" y1="48" x2="48" y2="152"/></g></svg>
-  <div class="ancho">
-    <div>
-      <div class="pestana"><img src="/img/logo-matlab.webp" alt=""><b>Nueva IA matLab<br>24/7 para ti</b></div>
-      <h1>¿Tu hijo se <span class="m">bloquea</span> con las mates?<br>No necesita presión, necesita <span class="w">acompañamiento</span></h1>
-      <p class="firma">Con <b>matLab Power</b>, aprende a su ritmo y con confianza.</p>
-      <div class="botones"><a class="btn btn-blanco" href="#">Reserva su primera clase</a><a class="btn btn-morado" href="#">Ver programas</a></div>
-    </div>
-    <img class="mascota" src="/img/mascotas/matti02.webp" alt="Matti, el personaje de matLab">
-  </div>
+<section class="banners">
+  <picture><source media="(max-width:700px)" srcset="/img/banners/power-movil.webp"><img src="/img/banners/power.webp" alt="matLab Power: refuerza las mates paso a paso"></picture>
   <div class="puntos" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 </section>
+
+<section class="frase color2"><div class="ancho">
+  <h1>¿Tu hijo se <span class="m">bloquea</span> con las mates?<br>No necesita presión, necesita <span class="w">acompañamiento</span></h1>
+  <p class="firma">Con <b>matLab</b>, aprende a su ritmo y con confianza.</p>
+  <div class="botones"><a class="btn btn-blanco" href="#">Reserva su primera clase</a><a class="btn btn-morado" href="#">Ver programas</a></div>
+</div></section>
 
 <section class="progs">
   <article class="tile t-elite color ancho2"><svg class="asterisco" viewBox="0 0 200 200" aria-hidden="true"><g stroke-width="44"><line x1="100" y1="26" x2="100" y2="174"/><line x1="26" y1="100" x2="174" y2="100"/><line x1="48" y1="48" x2="152" y2="152"/><line x1="152" y1="48" x2="48" y2="152"/></g></svg>
