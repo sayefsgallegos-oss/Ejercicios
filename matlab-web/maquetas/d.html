@@ -157,5 +157,17 @@ body.f-morado .frase .btn-morado{background:transparent;box-shadow:inset 0 0 0 2
   <div><h2>Nueva <b>IA matLab</b>, 24/7 para ti</h2><p>Tu hijo resuelve sus dudas de problemas a cualquier hora, paso a paso.</p></div>
   <a class="btn btn-morado" href="#">Conocer la IA</a>
 </div></section>
+
+<!-- Selector de propuestas (solo para la presentación) -->
+<style>
+.sel-prop{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:50;display:flex;align-items:center;gap:4px;padding:4px;background:rgba(16,20,40,.92);border-radius:999px;box-shadow:0 10px 24px rgba(0,0,0,.25);font:600 .82rem "Poppins",system-ui,sans-serif}
+.sel-prop span{color:#c9cbe0;padding:0 .5rem 0 .7rem}
+.sel-prop a{color:#fff;text-decoration:none;padding:.45rem .9rem;border-radius:999px}
+.sel-prop a.on{background:#fff;color:#1d1530}
+.aviso-prop{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:50;background:rgba(16,20,40,.92);color:#fff;font:500 .78rem "Poppins",system-ui,sans-serif;padding:.5rem .9rem;border-radius:999px;max-width:60vw}
+@media(max-width:600px){.sel-prop span{display:none}.aviso-prop{display:none}}
+</style>
+<nav class="sel-prop" aria-label="Cambiar de propuesta"><span>Propuesta:</span><a href="/maquetas/c.html" class="">C · Profesional</a><a href="/maquetas/d.html" class="on">D · Esencia</a></nav>
+<div class="aviso-prop">Vista previa del inicio · los enlaces aún no están activos</div>
 </body>
 </html>
