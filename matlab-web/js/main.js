@@ -128,7 +128,6 @@
     const activo = (cond) => (cond ? ' class="activo"' : "");
 
     lugar.outerHTML = `
-      <div class="barra-superior"><div class="contenedor"><a href="/registro-de-notas-matlab/">Portal para Padres</a></div></div>
       <header class="cabecera cuadricula" id="cabecera">
         <div class="contenedor">
           <a class="logo" href="/" aria-label="matLab - Inicio"><img src="/img/logo-matlab-14.webp" alt="matLab 14 años" width="465" height="294"></a>

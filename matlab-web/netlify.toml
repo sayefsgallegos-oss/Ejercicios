@@ -11,9 +11,15 @@
   to = "/nosotros/"
   status = 301
 
+# El Portal para Padres se retiró: la dirección antigua lleva al inicio
+[[redirects]]
+  from = "/registro-de-notas-matlab/*"
+  to = "/"
+  status = 301
+
 [[redirects]]
   from = "/registro-de-notas-matlab"
-  to = "/registro-de-notas-matlab/"
+  to = "/"
   status = 301
 
 [[redirects]]

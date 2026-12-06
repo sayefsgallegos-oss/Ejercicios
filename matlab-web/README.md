@@ -43,7 +43,6 @@ clases-de-emergencia/                        Clases S.O.S. (reserva en 2 pasos)
 reserva-tu-clase/                            Reserva tu clase: grado + condición -> calendario semanal -> confirmar
 nosotros/                                    Nosotros + equipo
 contactanos/                                 Contáctanos
-registro-de-notas-matlab/                    Portal para Padres (en pausa)
 css/estilos.css · js/config.js · js/datos.js · js/main.js
 supabase/esquema.sql · supabase/datos-iniciales.sql
 ```
@@ -83,4 +82,3 @@ Se mantienen los mismos códigos de la web anterior (Google Analytics `G-15QK6CY
 - [ ] Confirmar grados de Mateinnovando (`para_quien` en `datos.js`).
 - [ ] Cargos del equipo (`cargo` en `datos.js`).
 - [ ] Fase 2 S.O.S.: pago automático con Mercado Pago.
-- [ ] Portal para Padres conectado al sistema interno.
