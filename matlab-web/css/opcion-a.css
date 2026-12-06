@@ -639,3 +639,32 @@
   .pa-datos-in { grid-template-columns: 1fr 1fr !important; row-gap: 1rem; }
   .pa-datos-in > div b { font-size: .95rem; }
 }
+
+/* =====================================================================
+   LÍNEA GRÁFICA C · PROFESIONAL ("Comunicado"): celeste muy claro,
+   morado de marca, franja de los 8 colores del logo y Poppins
+   ===================================================================== */
+.pa {
+  --azul: #552e8f; --azul-claro: #efeaf8; --azul-medio: #552e8f; --azul-oscuro: #2b1752;
+  --rojo: #552e8f; --rojo-oscuro: #43237a; --amarillo: #ffcb0a;
+  --texto: #1d1530; --suave: #5d5672; --linea: #e3deef;
+  --fondo: #f1f9fe; --fondo-suave: #e8f4fc;
+  --fuente: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fuente-titulos: "Poppins", system-ui, sans-serif;
+}
+.pa-franja { height: 8px; background: linear-gradient(90deg,#ed1c26 0 12.5%,#f7941c 0 25%,#ffcb0a 0 37.5%,#9fcb3c 0 50%,#038f4c 0 62.5%,#06aeec 0 75%,#ec008d 0 87.5%,#552e8f 0); }
+.pa-cab { background: rgba(241,249,254,.94); border-bottom-color: #d8e9f5; }
+.pa-hero, .pa-hero-simple { background: radial-gradient(900px 420px at 85% 10%, #ddf2fd, transparent 70%), radial-gradient(700px 380px at 5% 90%, #ece6f8, transparent 70%), var(--fondo); }
+.pa-hero-foto::before { background: linear-gradient(90deg, #f1f9fe 0%, rgba(241,249,254,.7) 7%, rgba(241,249,254,0) 22%); }
+.pa-hero h1, .pa .pa-hero-h, .pa-hero-simple h1 { font-weight: 700; letter-spacing: -.03em; }
+.pa-hero h1 span, .pa .pa-hero-h span { font-weight: 800; }
+.pa-lead { color: #3d3552; font-weight: 500; }
+.pa h2.pa-h2 { font-weight: 700; }
+.pa-btn { border-radius: 12px; }
+.pa-cifras, .pa-datos-verano, .pa-cta, .pa-yt2 { background: #2b1752; }
+.pa-reserva { background: radial-gradient(900px 400px at 15% 0%, #4a2a85 0%, transparent 60%), #2b1752; }
+.pa-pie { background: #1d1035; }
+.pa-pie::before { content: ""; display: block; height: 8px; margin-top: -3.5rem; margin-bottom: 3.5rem; background: linear-gradient(90deg,#ed1c26 0 12.5%,#f7941c 0 25%,#ffcb0a 0 37.5%,#9fcb3c 0 50%,#038f4c 0 62.5%,#06aeec 0 75%,#ec008d 0 87.5%,#552e8f 0); }
+.pa-eyebrow { color: #552e8f; }
+.pa .cuaderno.con-foto { border-top: 0; }
+.pa-fondo-suave { background: #e8f4fc; }

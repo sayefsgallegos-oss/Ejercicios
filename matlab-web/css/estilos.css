@@ -768,3 +768,32 @@ body:not(.pa) .cuaderno .tarjeta-foto, .pa .cuaderno .tarjeta-foto { height: aut
   .persona { width: auto; }
   .persona img { width: 120px; height: 120px; }
 }
+
+/* =====================================================================
+   LÍNEA GRÁFICA D · ESENCIA: celeste de marca apagado, cuadrícula suave,
+   barra superior del mismo color, Poppins y morado para resaltar
+   ===================================================================== */
+body:not(.pa) {
+  --azul: #3b9fcf; --azul-claro: #3b9fcf; --azul-medio: #2f86b3; --azul-oscuro: #4d3188;
+  --amarillo: #ffcb0a; --rojo: #ed1c26; --rojo-oscuro: #c8141f;
+  --fuente: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fuente-titulos: "Poppins", system-ui, sans-serif;
+}
+body:not(.pa), body:not(.pa) .cuadricula, body:not(.pa) .cabecera.cuadricula {
+  background-color: #3b9fcf;
+  background-image: linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+body:not(.pa) .cabecera.cuadricula { box-shadow: 0 1px 0 rgba(255,255,255,.18); }
+body:not(.pa) .titulo { font-weight: 300; text-shadow: none; }
+body:not(.pa) .titulo .amarillo { font-weight: 800; color: #fff; background: #4d3188; border-radius: 12px; padding: 0 .25em; }
+body:not(.pa) .frase { font-weight: 400; }
+body:not(.pa) .caja-form { background: #4d3188; }
+body:not(.pa) .caja-form h2 { color: #fff; }
+body:not(.pa) .caja-form h2 .amarillo { color: #c8f87e; background: none; }
+body:not(.pa) .franja-azul { background: #4d3188; }
+body:not(.pa) .barra-programas span { background: #4d3188; }
+body:not(.pa) .cuaderno h3::after { background: #4d3188; }
+body:not(.pa) .empresas { background: linear-gradient(120deg, #3a2470, #4d3188); }
+body:not(.pa) .aviso { background: #4d3188; }
+body:not(.pa) .menu .boton-verde { background: #22c55e; }

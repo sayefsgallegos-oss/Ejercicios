@@ -238,7 +238,7 @@
     const nav = document.createElement("nav");
     nav.className = "selector-propuesta";
     nav.setAttribute("aria-label", "Cambiar de propuesta de diseño");
-    nav.innerHTML = `<span>Propuesta:</span><a href="/opcion-a/"${enA ? ' class="activo" aria-current="page"' : ""}>A · Profesional</a><a href="/"${enA ? "" : ' class="activo" aria-current="page"'}>B · Esencia</a>`;
+    nav.innerHTML = `<span>Propuesta:</span><a href="/opcion-a/"${enA ? ' class="activo" aria-current="page"' : ""}>C · Profesional</a><a href="/"${enA ? "" : ' class="activo" aria-current="page"'}>D · Esencia</a>`;
     document.body.appendChild(nav);
   }
 

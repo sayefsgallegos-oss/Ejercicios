@@ -11,7 +11,7 @@
   <link rel="icon" href="/img/logo-matlab.webp" type="image/webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Fredoka:wght@500;600;700&family=Poppins:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Fredoka:wght@500;600;700&family=Poppins:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="/css/estilos.css">
   <link rel="stylesheet" href="/css/opcion-a.css">
   <script src="/js/config.js" defer></script>
@@ -19,6 +19,7 @@
   <script src="/js/main.js" defer></script>
 </head>
 <body class="pa">
+  <div class="pa-franja" aria-hidden="true"></div>
 
   <!-- ============ CABECERA (igual en todas las pestañas de la Propuesta A) ============ -->
   <header class="pa-cab">
@@ -41,7 +42,7 @@
     <!-- ============ PORTADA: que se vea que es una clase virtual ============ -->
     <!-- Portada en carrusel: cada <div class="pa-slide"> es una portada. La primera lleva class="pa-slide activa". -->
     <section class="pa-hero pa-carrusel" aria-roledescription="carrusel" aria-label="Portadas">
-      <div class="pa-slide activa" aria-roledescription="portada" aria-label="1 de 3">
+      <div class="pa-slide activa" aria-roledescription="portada" aria-label="1 de 2">
         <div class="pa-ancho pa-hero-in">
           <div class="pa-hero-texto">
             <p class="pa-eyebrow"><span class="pa-punto-vivo"></span>Clases virtuales en vivo · 1 a 1</p>
@@ -65,30 +66,7 @@
         </div>
       </div>
 
-      <div class="pa-slide" aria-roledescription="portada" aria-label="2 de 3" aria-hidden="true">
-        <div class="pa-ancho pa-hero-in">
-          <div class="pa-hero-texto">
-            <p class="pa-eyebrow"><span class="pa-punto-vivo"></span>Primaria · clases en vivo · 1 a 1</p>
-            <h2 class="pa-hero-h">Desde primaria, <span>aprende con confianza y sin miedo a preguntar.</span></h2>
-            <p class="pa-lead">En cada clase en vivo tu hijo participa, pregunta y resuelve con su tutor. Tú lo acompañas desde casa y ves cómo avanza en cada informe.</p>
-            <div class="pa-hero-botones">
-              <a class="pa-btn pa-btn-primario pa-btn-grande" href="/opcion-a/reserva/" tabindex="-1">Elige un horario y reserva <span aria-hidden="true">→</span></a>
-              <a class="pa-btn pa-btn-borde pa-btn-grande" href="/opcion-a/como-funciona/#informe" tabindex="-1">Ver un informe de ejemplo</a>
-            </div>
-          </div>
-          <div class="pa-hero-foto">
-            <picture>
-              <source media="(max-width: 960px)" srcset="/img/opcion-a/portada-primaria-movil.webp">
-              <img src="/img/opcion-a/portada-primaria.webp" alt="Niño de primaria levantando la mano feliz en su clase virtual mientras su mamá lo mira orgullosa" width="1536" height="1024" loading="lazy">
-            </picture>
-            <div class="pa-burbuja pa-burbuja-vivo pa-burbuja-mano"><span aria-hidden="true">✋</span><span><strong>Participa en vivo</strong>Pregunta y resuelve con su tutor</span></div>
-            <div class="pa-burbuja pa-burbuja-1 pa-burbuja-mama"><span aria-hidden="true">👩</span><span><strong>Mamá ve su avance</strong>Informe en línea</span></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Portada de verano (foto: img/opcion-a/prog-mateinnovando.webp; se puede cambiar por una foto de verano) -->
-      <div class="pa-slide pa-slide-verano" aria-roledescription="portada" aria-label="3 de 3" aria-hidden="true">
+      <div class="pa-slide pa-slide-verano" aria-roledescription="portada" aria-label="2 de 2" aria-hidden="true">
         <div class="pa-ancho pa-hero-in">
           <div class="pa-hero-texto">
             <p class="pa-eyebrow"><span class="pa-sol" aria-hidden="true">☀️</span>Verano 2027 · Mateverano</p>
@@ -108,7 +86,7 @@
 
       <div class="pa-carrusel-ctrl">
         <button type="button" class="pa-flecha" data-dir="-1" aria-label="Portada anterior">‹</button>
-        <span class="pa-puntos"><button type="button" class="activo" aria-label="Ver portada 1" aria-current="true"></button><button type="button" aria-label="Ver portada 2"></button><button type="button" aria-label="Ver portada 3"></button></span>
+        <span class="pa-puntos"><button type="button" class="activo" aria-label="Ver portada 1" aria-current="true"></button><button type="button" aria-label="Ver portada 2"></button></span>
         <button type="button" class="pa-flecha" data-dir="1" aria-label="Portada siguiente">›</button>
       </div>
     </section>
