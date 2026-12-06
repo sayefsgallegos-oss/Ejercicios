@@ -9,7 +9,7 @@ window.MATLAB_DATOS = {
 
   /* ---------- Carrusel del inicio ---------- */
   banners: [
-    { titulo: "matLab Verano - Empieza el cole con ventaja. Cálculo mental, finanzas, razonamiento y listos para el cole", imagen: "/img/banners/verano.webp", imagen_movil: "/img/banners/verano.webp", link: "/programas/talleres-grupales/mateverano/", orden: 0, activo: true },
+    { titulo: "matLab Verano - Empieza el cole con ventaja. Cálculo mental, finanzas, razonamiento y listos para el cole", imagen: "/img/banners/verano.webp", imagen_movil: "/img/banners/verano-movil.webp", link: "/programas/talleres-grupales/mateverano/", orden: 0, activo: true },
     { titulo: "matLab Power - Refuerza las mates paso a paso", imagen: "/img/banners/power.webp", imagen_movil: "/img/banners/power-movil.webp", link: "/programas/integrales-individuales/programa-mensual-power/", orden: 1, activo: true },
     { titulo: "matLab Élite - Alcanza su máximo potencial todo el año", imagen: "/img/banners/elite.webp", imagen_movil: "/img/banners/elite-movil.webp", link: "/programas/integrales-individuales/programa-anual-elite/", orden: 2, activo: true },
     { titulo: "matLab Finanzas - Construye su futuro financiero", imagen: "/img/banners/finanzas.webp", imagen_movil: "/img/banners/finanzas.webp", link: "/programas/talleres-grupales/finanzas-para-jovenes/", orden: 3, activo: true },
