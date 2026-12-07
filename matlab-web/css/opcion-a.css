@@ -674,3 +674,9 @@
 .pa-hero-in { grid-template-columns: minmax(0, 620px); }
 @media (max-width: 520px) { .pa-hero h1, .pa .pa-hero-h, .pa-hero-simple h1 { font-size: 2.4rem; } }
 .pa-lead { max-width: 30em; }
+/* Portada C igual a la maqueta aprobada */
+.pa-eti { display: inline-block; background: #efeaf8; color: #552e8f; font-weight: 600; font-size: 1rem; padding: .45rem 1.1rem; border-radius: 999px; margin: 0 0 1.2rem; }
+.pa-carrusel h1, .pa-carrusel .pa-hero-h { font-weight: 300; font-size: clamp(2.6rem, 5vw, 4.4rem); line-height: 1.04; letter-spacing: -.03em; max-width: 12ch; color: #1d1530; }
+.pa-carrusel h1 span, .pa-carrusel .pa-hero-h span { font-weight: 800; color: #552e8f; }
+.pa-carrusel .pa-lead { font-size: clamp(1.1rem, 1.5vw, 1.35rem); max-width: 28em; }
+@media (max-width: 520px) { .pa-carrusel h1, .pa-carrusel .pa-hero-h { font-size: 2.5rem; max-width: none; } }
