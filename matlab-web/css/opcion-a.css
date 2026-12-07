@@ -668,3 +668,8 @@
 .pa-eyebrow { color: #552e8f; }
 .pa .cuaderno.con-foto { border-top: 0; }
 .pa-fondo-suave { background: #e8f4fc; }
+/* Portada C: letra delgada grande, negrita solo en lo importante */
+.pa-hero h1, .pa .pa-hero-h, .pa-hero-simple h1 { font-weight: 300; font-size: clamp(2.7rem, 5.4vw, 4.6rem); line-height: 1.05; letter-spacing: -.025em; }
+.pa-hero h1 span, .pa .pa-hero-h span, .pa-hero-simple h1 span { font-weight: 800; }
+.pa-hero-in { grid-template-columns: minmax(0, 620px); }
+@media (max-width: 520px) { .pa-hero h1, .pa .pa-hero-h, .pa-hero-simple h1 { font-size: 2.4rem; } }
