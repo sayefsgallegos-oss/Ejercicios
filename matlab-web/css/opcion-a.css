@@ -673,3 +673,4 @@
 .pa-hero h1 span, .pa .pa-hero-h span, .pa-hero-simple h1 span { font-weight: 800; }
 .pa-hero-in { grid-template-columns: minmax(0, 620px); }
 @media (max-width: 520px) { .pa-hero h1, .pa .pa-hero-h, .pa-hero-simple h1 { font-size: 2.4rem; } }
+.pa-lead { max-width: 30em; }
