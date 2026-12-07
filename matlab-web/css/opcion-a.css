@@ -680,3 +680,13 @@
 .pa-carrusel h1 span, .pa-carrusel .pa-hero-h span { font-weight: 800; color: #552e8f; }
 .pa-carrusel .pa-lead { font-size: clamp(1.1rem, 1.5vw, 1.35rem); max-width: 28em; }
 @media (max-width: 520px) { .pa-carrusel h1, .pa-carrusel .pa-hero-h { font-size: 2.5rem; max-width: none; } }
+/* Portada C: espacios ordenados */
+.pa-carrusel h1, .pa-carrusel .pa-hero-h { max-width: none; font-size: clamp(2.6rem, 4.6vw, 4.2rem); line-height: 1.1; margin: 0 0 1.6rem; }
+.pa-carrusel .pa-eti { margin-bottom: 1.6rem; }
+.pa-carrusel .pa-lead { max-width: 520px; margin: 0 0 2.2rem; line-height: 1.6; }
+.pa-carrusel .pa-hero-botones { margin-bottom: 0; }
+@media (max-width: 520px) { .pa-carrusel h1 br { display: none; } }
+@media (min-width: 961px) {
+  .pa-carrusel .pa-hero-in { grid-template-columns: minmax(0, 680px); }
+  .pa-carrusel h1 { white-space: nowrap; font-size: clamp(2.4rem, 4vw, 3.75rem); }
+}
