@@ -690,3 +690,15 @@
   .pa-carrusel .pa-hero-in { grid-template-columns: minmax(0, 680px); }
   .pa-carrusel h1 { white-space: nowrap; font-size: clamp(2.4rem, 4vw, 3.75rem); }
 }
+/* Portada C: título más grande, texto corto en 2 líneas */
+@media (min-width: 961px) {
+  .pa-carrusel .pa-hero-in { grid-template-columns: minmax(0, 780px); }
+  .pa-carrusel h1 { font-size: clamp(2.8rem, 4.8vw, 4.6rem); }
+}
+.pa-carrusel .pa-lead { font-size: clamp(1.1rem, 1.4vw, 1.3rem); max-width: 34em; }
+@media (max-width: 520px) { .pa-carrusel h1 { font-size: 2.7rem; } }
+@media (min-width: 961px) {
+  .pa-carrusel h1 { font-size: clamp(2.8rem, 4.4vw, 4.15rem); }
+  .pa-carrusel .pa-hero-foto { width: 47%; }
+  .pa-carrusel .pa-lead { max-width: 30em; }
+}
