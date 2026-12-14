@@ -5,6 +5,19 @@
 [build]
   publish = "."
 
+# Pagos automáticos (Opción 2): funciones del servidor.
+# Para que se instalen hay que publicar con GitHub conectado (o Netlify CLI).
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# El código de las funciones no se muestra como página
+[[redirects]]
+  from = "/netlify/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
 # Direcciones antiguas o sin barra final -> la página correcta
 [[redirects]]
   from = "/nosotros"

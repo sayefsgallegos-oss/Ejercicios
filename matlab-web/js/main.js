@@ -98,7 +98,8 @@
   function medir(evento, datos = {}) {
     if (!medicionActiva) { console.info("[medición de prueba]", evento, datos); return; }
     try {
-      if (window.gtag) window.gtag("event", evento === "Lead" ? "generate_lead" : "contact", datos);
+      const ga = { Lead: "generate_lead", Purchase: "purchase", InitiateCheckout: "begin_checkout" }[evento] || "contact";
+      if (window.gtag) window.gtag("event", ga, datos);
       if (window.fbq) window.fbq("track", evento, datos);
     } catch (e) { /* nada */ }
   }
@@ -386,6 +387,7 @@
     } else if (tipo === "verano") {
       const grados = C.grados.slice(prog?.grados_desde || 0);
       campos = nombreCompleto + celular +
+        campo('<label class="solo-lectores" for="f-correo">Correo</label><input id="f-correo" name="correo" type="email" placeholder="Correo electrónico*" autocomplete="email" required>', "Ingresa un correo válido") +
         campo(`<label class="solo-lectores" for="f-grado">Grado</label><select id="f-grado" name="grado" required>${opciones(grados, "Grado*")}</select>`, "Elige el grado") +
         campo(`<label class="solo-lectores" for="f-curso">Curso de interés</label><select id="f-curso" name="servicio" required>${opciones((prog?.cursos || []).map((c) => c.form || c.titulo), "Curso de interés*")}</select>`, "Elige un curso");
     } else if (tipo === "contacto") {
@@ -441,6 +443,135 @@
     return ok;
   }
 
+  /* ------------------------------------------------------------------
+     PAGOS EN LÍNEA (precios y modo en js/pagos.js)
+     Opción 1 "link": botón al link de Vendemás.
+     Opción 2 "automatico": formulario de Niubiz dentro de la web.
+     ------------------------------------------------------------------ */
+  let _pagos;
+  const cargarPagos = () => (_pagos ||= new Promise((ok) => {
+    if (window.MATLAB_PAGOS) return ok(window.MATLAB_PAGOS);
+    const s = document.createElement("script");
+    s.src = "/js/pagos.js";
+    s.onload = () => ok(window.MATLAB_PAGOS || null);
+    s.onerror = () => ok(null);
+    document.head.appendChild(s);
+  }));
+  const soles = (n) => `S/ ${Number.isInteger(Number(n)) ? Number(n) : Number(n).toFixed(2)}`;
+  const CANDADO = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+
+  /* Devuelve { modo, html } o null si ese producto no se cobra en línea. */
+  async function bloquePago(clave) {
+    const P = await cargarPagos();
+    const prod = P?.productos?.[clave];
+    if (!P || P.modo === "apagado" || !prod || !(Number(prod.precio) > 0)) return null;
+    const auto = P.modo === "automatico";
+    if (!auto && !prod.link) return null;
+    const monto = soles(prod.precio);
+    const boton = auto
+      ? `<button class="boton boton-rojo pago-btn" type="button" data-pagar="${esc(clave)}">Pagar ${monto} con tarjeta</button>`
+      : `<a class="boton boton-rojo pago-btn" href="${esc(prod.link)}" target="_blank" rel="noopener" data-pago-link>Pagar ${monto} ahora</a>`;
+    const nota = auto
+      ? "Pago seguro con Niubiz. Visa, Mastercard, American Express y Diners. La confirmación es inmediata."
+      : "Pago seguro con Niubiz. Al terminar, envíanos tu comprobante por WhatsApp y confirmamos tu cupo.";
+    return {
+      modo: auto ? "automatico" : "link",
+      html: `<div class="pago-caja">
+        <p class="pago-titulo">Paga en línea y asegura tu cupo</p>
+        <p class="pago-monto"><b>${monto}</b><span>${esc(prod.nombre)}</span></p>
+        ${boton}
+        <p class="pago-nota">${CANDADO} ${nota}</p>
+        <div class="pago-aviso oculto" role="alert"></div>
+      </div>`,
+    };
+  }
+
+  function cargarScriptUnaVez(src) {
+    return new Promise((ok, mal) => {
+      if (window.VisanetCheckout) return ok();
+      const s = document.createElement("script");
+      s.src = src; s.onload = ok; s.onerror = () => mal(new Error("checkout.js"));
+      document.head.appendChild(s);
+    });
+  }
+
+  /* Activa el botón de la Opción 2. cliente = { nombre, correo, celular, detalle } */
+  function activarPago(raiz, cliente) {
+    $$("[data-pago-link]", raiz).forEach((a) => a.addEventListener("click", () => medir("InitiateCheckout", { metodo: "link" })));
+    const boton = $("[data-pagar]", raiz);
+    if (!boton) return;
+    const aviso = $(".pago-aviso", raiz);
+    const textoBoton = boton.textContent;
+    boton.addEventListener("click", async () => {
+      const clave = boton.dataset.pagar;
+      boton.disabled = true; boton.textContent = "Abriendo pago seguro…";
+      aviso.classList.add("oculto");
+      try {
+        const r = await fetch("/.netlify/functions/pago-iniciar", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ producto: clave, estilo: document.body.classList.contains("pa") ? "c" : "d", ...cliente }),
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d.sessionKey) throw new Error(d.error || "sin sesión");
+        await cargarScriptUnaVez(d.checkoutJs);
+        const [nombre, ...resto] = String(cliente.nombre || "").trim().split(/\s+/);
+        window.VisanetCheckout.configure({
+          sessiontoken: d.sessionKey, channel: "web", merchantid: d.comercio,
+          purchasenumber: d.pedido, amount: d.monto,
+          expirationminutes: "20", timeouttime: "300",
+          merchantlogo: `${location.origin}/img/logo-matlab.png`,
+          formbuttoncolor: document.body.classList.contains("pa") ? "#552E8F" : "#E4202B",
+          cardholdername: nombre || "", cardholderlastname: resto.join(" "), cardholderemail: cliente.correo || "",
+          action: d.accion,
+        });
+        medir("InitiateCheckout", { metodo: "niubiz", valor: d.monto });
+        window.VisanetCheckout.open();
+      } catch (e) {
+        console.warn("Pago en línea no disponible:", e.message);
+        const P = await cargarPagos();
+        const link = P?.productos?.[clave]?.link;
+        aviso.classList.remove("oculto");
+        aviso.innerHTML = link
+          ? `No pudimos abrir el pago aquí. Puedes pagar con este link seguro:<br><a class="boton boton-rojo pago-btn" href="${esc(link)}" target="_blank" rel="noopener">Pagar con link</a>`
+          : "No pudimos abrir el pago en línea. Escríbenos por WhatsApp y te ayudamos a pagar.";
+      } finally {
+        boton.disabled = false; boton.textContent = textoBoton;
+      }
+    });
+  }
+
+  /* Página de resultado (/pago/ y /opcion-a/pago/) */
+  function pintarResultadoPago() {
+    const lugar = $("#resultado-pago");
+    if (!lugar) return;
+    const p = new URLSearchParams(location.search);
+    const estado = p.get("estado") || "error";
+    const enC = document.body.classList.contains("pa");
+    const producto = p.get("producto") || "";
+    const esSOS = /S\.O\.S/i.test(producto);
+    const volver = enC ? (esSOS ? "/opcion-a/clases-sos/" : "/opcion-a/mateverano/") : (esSOS ? "/clases-de-emergencia/" : "/programas/talleres-grupales/mateverano/");
+    const pedido = p.get("pedido") || "";
+    const fila = (t, v) => (v ? `<dt>${t}</dt><dd>${esc(v)}</dd>` : "");
+    const datos = `<dl class="pago-datos">${fila("N.° de pedido", pedido)}${fila("Nombre", p.get("nombre"))}${fila("Producto", producto)}${p.get("monto") ? fila("Importe", `${soles(p.get("monto"))} (PEN)`) : ""}${fila("Tarjeta", p.get("tarjeta"))}${fila("Fecha y hora", p.get("fecha"))}${fila("Motivo", p.get("motivo"))}</dl>`;
+    const wa = (t) => `<a class="boton boton-verde" href="${linkWhatsapp(t)}" data-medir="whatsapp" target="_blank" rel="noopener">Escribir por WhatsApp</a>`;
+    const textos = {
+      aprobado: ["ok", "¡Pago aprobado!", "Gracias. Ya registramos tu pago y una asesora te escribirá para confirmar el horario y enviarte el enlace de la clase. Guarda esta pantalla como constancia.",
+        wa(`Hola, acabo de pagar en la web. Pedido N.° ${pedido} · ${producto}.`)],
+      rechazado: ["mal", "El pago no se completó", "Tu banco no aprobó la operación y no se realizó ningún cargo. Puedes intentarlo con otra tarjeta o escribirnos.",
+        `<a class="boton boton-rojo" href="${volver}">Intentar de nuevo</a>${wa(`Hola, intenté pagar en la web y no se aprobó. Pedido N.° ${pedido}.`)}`],
+      cancelado: ["mal", "Pago cancelado", "No se realizó ningún cargo. Tu reserva sigue registrada: puedes pagar después o escribirnos.",
+        `<a class="boton boton-rojo" href="${volver}">Volver</a>${wa("Hola, reservé en la web y quiero pagar por otro medio.")}`],
+      error: ["mal", "No pudimos confirmar el pago", "Si ves un cargo en tu tarjeta, escríbenos con el número de pedido y lo revisamos al momento.",
+        wa(`Hola, tuve un problema al pagar en la web.${pedido ? ` Pedido N.° ${pedido}.` : ""}`)],
+    };
+    const [clase, titulo, texto, botones] = textos[estado] || textos.error;
+    lugar.innerHTML = `<div class="pago-resultado ${clase}">
+      <div class="pago-icono" aria-hidden="true">${clase === "ok" ? "✓" : "!"}</div>
+      <h1>${titulo}</h1><p>${texto}</p>${pedido ? datos : ""}
+      <div class="pago-botones">${botones}</div></div>`;
+    if (estado === "aprobado") medir("Purchase", { value: Number(p.get("monto")) || 0, currency: "PEN", transaction_id: pedido });
+  }
+
   function activarFormulario(form, programaObj) {
     // horarios dependientes (talleres grupales)
     const frec = $('[name="frecuencia"]', form);
@@ -480,7 +611,16 @@
       const textoWa = programaObj?.whatsapp_mensaje || C.mensajes.reservar;
       if (ok) {
         estado.classList.add("ok");
-        estado.innerHTML = `<strong>¡Gracias, ${esc(datos.nombre.split(" ")[0])}!</strong><br>Una asesora te escribirá muy pronto.<br><a class="boton boton-verde" href="${linkWhatsapp(textoWa)}" data-medir="whatsapp" target="_blank" rel="noopener">¿Apurado? Escríbenos ya</a>`;
+        const P = form.dataset.tipo === "verano" ? await cargarPagos() : null;
+        const clave = P && Object.keys(P.productos || {}).find((k) => P.productos[k].curso === datos.servicio);
+        const pago = clave ? await bloquePago(clave) : null;
+        if (pago) {
+          const waPago = `Hola, me inscribí en la web a Mateverano: ${datos.servicio} (${datos.grado}). Nombre: ${datos.nombre}.` + (pago.modo === "link" ? " Ya realicé el pago, adjunto mi comprobante." : " ¿Puedo pagar por otro medio?");
+          estado.innerHTML = `<strong>¡Listo, ${esc(datos.nombre.split(" ")[0])}! Recibimos tu inscripción.</strong>${pago.html}<a class="boton boton-verde" href="${linkWhatsapp(waPago)}" data-medir="whatsapp" target="_blank" rel="noopener">${pago.modo === "link" ? "Enviar comprobante por WhatsApp" : "¿Otro medio de pago? Escríbenos"}</a>`;
+          activarPago(estado, { nombre: datos.nombre, correo: datos.correo, celular: datos.celular, detalle: `Mateverano · ${datos.servicio} · ${datos.grado} · Cel. ${datos.celular}` });
+        } else {
+          estado.innerHTML = `<strong>¡Gracias, ${esc(datos.nombre.split(" ")[0])}!</strong><br>Una asesora te escribirá muy pronto.<br><a class="boton boton-verde" href="${linkWhatsapp(textoWa)}" data-medir="whatsapp" target="_blank" rel="noopener">¿Apurado? Escríbenos ya</a>`;
+        }
         $$(".campo, .check, button[type=submit]", form).forEach((el) => el.classList.add("oculto"));
         medir("Lead", { programa: datos.programa || datos.servicio || "", pagina: datos.pagina });
       } else {
@@ -700,7 +840,14 @@
       if (ok) {
         $('[data-paso="2"]', form).classList.add("oculto");
         estado.classList.add("ok");
-        estado.innerHTML = `<strong>¡Reserva registrada!</strong><br>Último paso: envíanos el resumen por WhatsApp y una asesora te confirma el horario y te indica cómo pagar.<br><a class="boton boton-verde" href="${linkWhatsapp(textoWa)}" data-medir="whatsapp" target="_blank" rel="noopener">Enviar por WhatsApp</a>`;
+        const pago = await bloquePago(`sos-${reserva.horas}h`);
+        if (pago) {
+          const waPago = textoWa.replace("¿Cómo realizo el pago?", pago.modo === "link" ? "Ya realicé el pago, adjunto mi comprobante." : "¿Puedo pagar por otro medio?");
+          estado.innerHTML = `<strong>¡Reserva registrada!</strong>${pago.html}<a class="boton boton-verde" href="${linkWhatsapp(waPago)}" data-medir="whatsapp" target="_blank" rel="noopener">${pago.modo === "link" ? "Enviar comprobante por WhatsApp" : "¿Otro medio de pago? Escríbenos"}</a>`;
+          activarPago(estado, { nombre: reserva.apoderado, correo: reserva.correo, celular: reserva.celular, detalle: `S.O.S. · ${reserva.estudiante} (${reserva.grado}) · ${reserva.dia} ${reserva.rango} · Cel. ${reserva.celular}` });
+        } else {
+          estado.innerHTML = `<strong>¡Reserva registrada!</strong><br>Último paso: envíanos el resumen por WhatsApp y una asesora te confirma el horario y te indica cómo pagar.<br><a class="boton boton-verde" href="${linkWhatsapp(textoWa)}" data-medir="whatsapp" target="_blank" rel="noopener">Enviar por WhatsApp</a>`;
+        }
         medir("Lead", { programa: "Clase S.O.S.", valor: reserva.total, pagina: location.pathname });
       } else {
         estado.classList.add("mal");
@@ -1097,6 +1244,7 @@
     activarVideos();
     await pintarFormularios();
     pintarReservaSOS();
+    pintarResultadoPago();
     await pintarReservaClase();
     activarEnlacesWhatsapp();
     pintarWhatsappFlotante();

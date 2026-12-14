@@ -225,3 +225,34 @@ alter table public.programas add column if not exists en_menu boolean not null d
 alter table public.programas add column if not exists grados_desde int not null default 0;
 alter table public.programas drop constraint if exists programas_formulario_check;
 alter table public.programas add constraint programas_formulario_check check (formulario in ('individual','grupal','sos','home','verano'));
+
+-- ---------- PAGOS EN LÍNEA (Opción 2, Niubiz) ----------
+-- Solo lo escribe el servidor (funciones de Netlify con la service_role key).
+-- Nadie desde la web pública puede leerlo ni modificarlo.
+create table if not exists public.pagos (
+  id           bigint generated always as identity primary key,
+  creado       timestamptz not null default now(),
+  actualizado  timestamptz not null default now(),
+  pedido       text not null unique,
+  producto     text not null,
+  descripcion  text,
+  monto        numeric(8,2) not null check (monto > 0),
+  estado       text not null check (estado in ('iniciado','aprobado','rechazado')),
+  nombre       text,
+  correo       text,
+  celular      text,
+  detalle      text,
+  tarjeta      text,
+  marca        text,
+  codigo       text,
+  motivo       text,
+  respuesta    jsonb
+);
+alter table public.pagos enable row level security;
+-- (sin políticas: el público no tiene acceso; la service_role sí)
+
+create or replace function public.pagos_actualizado() returns trigger language plpgsql as $$
+begin new.actualizado := now(); return new; end $$;
+drop trigger if exists pagos_actualizado on public.pagos;
+create trigger pagos_actualizado before update on public.pagos
+  for each row execute function public.pagos_actualizado();

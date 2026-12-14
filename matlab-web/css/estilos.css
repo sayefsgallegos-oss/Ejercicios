@@ -797,3 +797,29 @@ body:not(.pa) .cuaderno h3::after { background: #4d3188; }
 body:not(.pa) .empresas { background: linear-gradient(120deg, #3a2470, #4d3188); }
 body:not(.pa) .aviso { background: #4d3188; }
 body:not(.pa) .menu .boton-verde { background: #22c55e; }
+
+/* =====================================================================
+   PAGOS EN LÍNEA (bloque "Pagar ahora" y página de resultado)
+   ===================================================================== */
+.pago-caja { margin: 1rem auto; max-width: 26rem; background: var(--blanco); border: 2px solid #e2e8f2; border-radius: 16px; padding: 1.2rem 1.2rem 1rem; text-align: center; color: var(--texto); }
+.pago-titulo { margin: 0 0 .4rem; font-weight: 700; font-size: 1rem; }
+.pago-monto { margin: 0 0 .9rem; display: flex; flex-direction: column; align-items: center; gap: .1rem; }
+.pago-monto b { font-size: 2.4rem; line-height: 1; font-weight: 800; color: #4d3188; letter-spacing: -.02em; }
+.pago-monto span { font-size: .9rem; font-weight: 500; color: #5b6577; }
+.form-estado .pago-btn, .pago-btn { display: flex; width: 100%; justify-content: center; margin-top: 0; font-size: 1.05rem; }
+.pago-btn[disabled] { opacity: .7; cursor: wait; }
+.pago-nota { margin: .7rem 0 0; font-size: .82rem; font-weight: 400; color: #5b6577; display: flex; gap: .35rem; align-items: flex-start; justify-content: center; text-align: left; }
+.pago-nota svg { flex: none; margin-top: .15rem; }
+.pago-aviso { margin-top: .8rem; padding: .8rem; border-radius: 10px; background: #fff4e5; color: #7a4100; font-size: .9rem; font-weight: 500; }
+.caja-resultado { max-width: 640px; margin-inline: auto; }
+.pago-resultado { background: var(--blanco); color: var(--texto); border-radius: 20px; padding: 2.2rem 1.6rem; text-align: center; box-shadow: var(--sombra); }
+.pago-resultado h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); font-weight: 800; margin: .6rem 0 .5rem; color: #4d3188; }
+.pago-resultado.mal h1 { color: var(--rojo-oscuro); }
+.pago-resultado > p { color: #4b5568; max-width: 30em; margin: 0 auto 1.2rem; }
+.pago-icono { width: 64px; height: 64px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; font-size: 2rem; font-weight: 800; color: #fff; background: var(--verde-oscuro); }
+.pago-resultado.mal .pago-icono { background: var(--rojo); }
+.pago-datos { display: grid; grid-template-columns: auto 1fr; gap: .45rem 1.2rem; text-align: left; background: var(--gris-fondo); border-radius: 12px; padding: 1rem 1.2rem; margin: 0 0 1.4rem; }
+.pago-datos dt { font-weight: 700; color: #4d3188; }
+.pago-datos dd { margin: 0; overflow-wrap: anywhere; }
+.pago-botones { display: flex; flex-wrap: wrap; gap: .7rem; justify-content: center; }
+@media (max-width: 520px) { .pago-datos { grid-template-columns: 1fr; gap: .1rem; } .pago-datos dd { margin-bottom: .5rem; } .pago-botones .boton { width: 100%; } }
