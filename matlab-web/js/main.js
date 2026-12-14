@@ -572,6 +572,195 @@
     if (estado === "aprobado") medir("Purchase", { value: Number(p.get("monto")) || 0, currency: "PEN", transaction_id: pedido });
   }
 
+  /* ------------------------------------------------------------------
+     MATEVERANO · INSCRIPCIÓN AUTOMÁTICA (talleres en vivo + Mercado Pago)
+     Los grupos salen de la plataforma interna. Si el servicio no está
+     disponible, se queda el formulario de contacto de siempre.
+     ------------------------------------------------------------------ */
+  const DIA_CORTO = { Lunes: "Lun", Martes: "Mar", "Miércoles": "Mié", Jueves: "Jue", Viernes: "Vie", "Sábado": "Sáb", Domingo: "Dom" };
+  const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  const fechaLarga = (iso) => { const [a, m, d] = String(iso || "").split("-").map(Number); return a ? `${d} de ${MESES[m - 1]}` : ""; };
+  const nivelGrado = (indice) => (indice < 6 ? { nivel: "Primaria", grado: String(indice + 1) } : { nivel: "Secundaria", grado: String(indice - 5) });
+
+  async function activarInscripcionVerano() {
+    const forms = $$('form[data-tipo="verano"]');
+    if (!forms.length) return;
+    let lista;
+    try {
+      const r = await fetch("/.netlify/functions/verano-talleres", { headers: { Accept: "application/json" } });
+      if (!r.ok) return;
+      lista = (await r.json()).talleres;
+    } catch (e) { return; }
+    if (!Array.isArray(lista) || !lista.length) return;
+    forms.forEach((form) => montarInscripcion(form.parentElement, lista));
+  }
+
+  function montarInscripcion(lugar, talleres) {
+    const caja = lugar.closest(".caja-form");
+    if (caja) {
+      const h2 = $("h2", caja), p = $(":scope > p", caja);
+      if (h2) h2.innerHTML = caja.classList.contains("pa-form") ? "Inscríbelo ahora" : '¡INSCRÍBELO <span class="amarillo">AHORA!</span>';
+      if (p) p.textContent = "Elige el grado, el taller y el horario. Pagas en línea y queda inscrito al instante.";
+      caja.classList.add("caja-inscripcion");
+    }
+    lugar.innerHTML = `
+      <div class="iv">
+        <div class="pasos-form"><span class="activo" data-iv-ind="1"><b>1</b> Taller</span><span data-iv-ind="2"><b>2</b> Datos</span><span data-iv-ind="3"><b>3</b> Pago</span></div>
+        <div data-iv-paso="1">
+          ${campo(`<label class="iv-etiqueta" for="iv-grado">¿En qué grado está en 2027?</label><select id="iv-grado" required>${opciones(C.grados, "Elige el grado")}</select>`)}
+          <div class="iv-lista" aria-live="polite"></div>
+          <button class="boton boton-rojo" type="button" data-iv-siguiente disabled>Continuar</button>
+        </div>
+        <form class="formulario" data-iv-paso="2" novalidate hidden>
+          <div class="iv-elegido"></div>
+          ${campo('<label class="solo-lectores" for="iv-alumno">Nombres y apellidos del alumno</label><input id="iv-alumno" name="alumno_nombre" placeholder="Nombres y apellidos del alumno*" required minlength="3" maxlength="120">', "Escribe el nombre del alumno")}
+          ${campo('<label class="solo-lectores" for="iv-apoderado">Nombres y apellidos del apoderado</label><input id="iv-apoderado" name="apoderado" placeholder="Nombres y apellidos del apoderado*" autocomplete="name" required minlength="3" maxlength="120">', "Escribe tu nombre")}
+          ${campo('<label class="solo-lectores" for="iv-celular">Celular</label><input id="iv-celular" name="telefono" type="tel" inputmode="tel" placeholder="Celular (WhatsApp)*" autocomplete="tel" required pattern="[0-9+ ]{9,15}">', "Ingresa un celular válido")}
+          ${campo('<label class="solo-lectores" for="iv-correo">Correo</label><input id="iv-correo" name="email" type="email" placeholder="Correo electrónico*" autocomplete="email" required>', "Ingresa un correo válido")}
+          <input class="trampa" name="sitio_web" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <label class="check"><input type="checkbox" name="acepta" required> <span>Acepto el uso de mis datos y las condiciones del taller.</span></label>
+          <button class="boton boton-rojo" type="submit" data-iv-pagar>Pagar</button>
+          <button class="iv-volver" type="button" data-iv-atras>← Cambiar de horario</button>
+          <p class="pago-nota">${CANDADO} Pago seguro con Mercado Pago: tarjeta o Yape. Tu cupo queda apartado 15 minutos mientras pagas.</p>
+          <div class="form-estado mal oculto" role="alert"></div>
+        </form>
+      </div>`;
+
+    const raiz = $(".iv", lugar);
+    const sel = $("#iv-grado", raiz), cont = $(".iv-lista", raiz), seguir = $("[data-iv-siguiente]", raiz);
+    const form = $('form[data-iv-paso="2"]', raiz);
+    let elegido = null, ng = null;
+
+    const pasoIV = (n) => {
+      $('[data-iv-paso="1"]', raiz).hidden = n !== 1;
+      form.hidden = n !== 2;
+      $$("[data-iv-ind]", raiz).forEach((s) => s.classList.toggle("activo", Number(s.dataset.ivInd) === n));
+      raiz.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    const pintarLista = () => {
+      elegido = null; seguir.disabled = true;
+      sel.closest(".campo").classList.remove("error");
+      if (!sel.value) { cont.innerHTML = ""; return; }
+      ng = nivelGrado(C.grados.indexOf(sel.value));
+      const aptos = talleres.filter((t) => t.nivel === ng.nivel && (!t.grados.length || t.grados.includes(ng.grado)));
+      if (!aptos.length) {
+        cont.innerHTML = `<p class="iv-vacio">Por ahora no hay grupos abiertos para ese grado. <a href="${linkWhatsapp(`Hola, quiero inscribir a mi hijo(a) de ${sel.value} en matLab Verano.`)}" data-medir="whatsapp" target="_blank" rel="noopener">Escríbenos por WhatsApp</a> y te avisamos.</p>`;
+        return;
+      }
+      const tipos = [...new Set(aptos.map((t) => t.tipo))];
+      cont.innerHTML = tipos.map((tipo) => {
+        const grupo = aptos.filter((t) => t.tipo === tipo);
+        const g0 = grupo[0];
+        const porSemana = g0.dias.length > 1 ? `${g0.dias.length} por semana` : "1 por semana";
+        return `<fieldset class="iv-grupo"><legend>${esc(tipo)} <small>${g0.clases} clases · ${porSemana} · S/ ${esc(g0.precio)}</small></legend>
+          ${grupo.map((t) => {
+            const lleno = t.cupos <= 0;
+            const cupo = lleno ? "Sin cupo por ahora" : t.cupos <= 3 ? `¡Quedan ${t.cupos}!` : `${t.cupos} cupos`;
+            return `<label class="iv-opcion${lleno ? " lleno" : ""}">
+              <input type="radio" name="iv-taller" value="${t.id}" ${lleno ? "disabled" : ""}>
+              <span class="iv-hora"><b>${esc(t.dias.map((d) => DIA_CORTO[d] || d).join(" y "))}</b> <span class="iv-reloj">${esc(t.hora)}</span></span>
+              <span class="iv-info">Inicia el ${esc(fechaLarga(t.inicio))}${t.precio !== g0.precio ? ` · S/ ${esc(t.precio)}` : ""}</span>
+              <span class="iv-cupos${!lleno && t.cupos <= 3 ? " pocos" : ""}">${cupo}</span>
+            </label>`;
+          }).join("")}
+        </fieldset>`;
+      }).join("");
+    };
+    sel.addEventListener("change", pintarLista);
+    cont.addEventListener("change", (e) => {
+      if (e.target.name !== "iv-taller") return;
+      elegido = talleres.find((t) => String(t.id) === e.target.value);
+      seguir.disabled = !elegido;
+    });
+    seguir.addEventListener("click", () => {
+      if (!elegido) return;
+      $(".iv-elegido", form).innerHTML = `<span class="iv-tipo">${esc(elegido.tipo)} · ${esc(sel.value)}</span>
+        <strong>${esc(elegido.dias.join(" y "))} · ${esc(elegido.hora)}</strong>
+        <span>${elegido.clases} clases · inicia el ${esc(fechaLarga(elegido.inicio))}</span>
+        <span class="iv-precio">${soles(elegido.precio)}</span>`;
+      $("[data-iv-pagar]", form).textContent = `Pagar ${soles(elegido.precio)} e inscribir`;
+      pasoIV(2);
+    });
+    $("[data-iv-atras]", form).addEventListener("click", () => pasoIV(1));
+    $$("input", form).forEach((el) => el.addEventListener("input", () => el.closest(".campo")?.classList.remove("error")));
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if ($(".trampa", form).value || !elegido) return;
+      if (!validar(form)) return;
+      const fd = new FormData(form);
+      const boton = $("[data-iv-pagar]", form), texto = boton.textContent, aviso = $(".form-estado", form);
+      boton.disabled = true; boton.textContent = "Apartando tu cupo…"; aviso.classList.add("oculto");
+      try {
+        const r = await fetch("/.netlify/functions/verano-inscribir", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            taller_id: elegido.id, nivel: ng.nivel, grado: ng.grado,
+            alumno_nombre: fd.get("alumno_nombre"), apoderado: fd.get("apoderado"), telefono: fd.get("telefono"), email: fd.get("email"),
+            estilo: document.body.classList.contains("pa") ? "c" : "d",
+          }),
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d.url) throw Object.assign(new Error(d.error || "No se pudo iniciar el pago."), { motivo: d.motivo });
+        medir("InitiateCheckout", { programa: "Mateverano", valor: elegido.precio });
+        location.href = d.url;
+      } catch (err) {
+        boton.disabled = false; boton.textContent = texto;
+        aviso.classList.remove("oculto");
+        aviso.innerHTML = `${esc(err.message)}<br><a class="boton boton-verde" href="${linkWhatsapp(`Hola, quiero inscribir a ${fd.get("alumno_nombre")} en ${elegido.tipo} (${elegido.dias.join(" y ")} ${elegido.hora}).`)}" data-medir="whatsapp" target="_blank" rel="noopener">Inscribir por WhatsApp</a>`;
+        if (err.motivo === "SIN_CUPO" || err.motivo === "NO_DISPONIBLE") {
+          elegido.cupos = 0; pintarLista(); setTimeout(() => pasoIV(1), 2500);
+        }
+      }
+    });
+  }
+
+  /* Pantalla de resultado (/inscripcion/ y /opcion-a/inscripcion/) */
+  async function pintarResultadoInscripcion() {
+    const lugar = $("#resultado-inscripcion");
+    if (!lugar) return;
+    const q = new URLSearchParams(location.search);
+    const id = q.get("id") || "";
+    const enC = document.body.classList.contains("pa");
+    const volver = enC ? "/opcion-a/mateverano/" : "/programas/talleres-grupales/mateverano/";
+    const caja = (clase, titulo, texto, extra = "") => {
+      lugar.innerHTML = `<div class="pago-resultado ${clase}"><div class="pago-icono" aria-hidden="true">${clase === "ok" ? "✓" : clase === "espera" ? "…" : "!"}</div><h1>${titulo}</h1><p>${texto}</p>${extra}</div>`;
+    };
+    const wa = (t) => `<a class="boton boton-verde" href="${linkWhatsapp(t)}" data-medir="whatsapp" target="_blank" rel="noopener">Escribir por WhatsApp</a>`;
+    caja("espera", "Confirmando tu pago…", "Esto toma unos segundos. No cierres esta página.");
+
+    const extra = new URLSearchParams();
+    ["payment_id", "collection_id"].forEach((k) => q.get(k) && extra.set(k, q.get(k)));
+    let e = null;
+    for (let intento = 0; intento < 12; intento++) {
+      try {
+        const r = await fetch(`/.netlify/functions/verano-estado?id=${encodeURIComponent(id)}&${extra}`);
+        if (r.ok) e = await r.json();
+      } catch (x) { /* reintenta */ }
+      if (e && e.estado !== "separado") break;
+      if (q.get("status") === "rejected" || q.get("collection_status") === "rejected") break;
+      await new Promise((ok) => setTimeout(ok, 2500));
+    }
+    const datos = e ? `<dl class="pago-datos"><dt>Alumno</dt><dd>${esc(e.alumno)}</dd><dt>Taller</dt><dd>${esc(e.taller)}</dd><dt>Horario</dt><dd>${esc(e.dias)} · ${esc(e.hora)}</dd><dt>Inicio</dt><dd>${esc(e.inicio)} · ${esc(e.clases)} clases</dd><dt>Importe</dt><dd>${soles(e.monto)} (PEN)</dd><dt>N.° de inscripción</dt><dd>${esc(e.pedido)}</dd></dl>` : "";
+    if (e?.estado === "pagado") {
+      caja("ok", "¡Inscripción confirmada!", `${esc(e.alumno)} ya tiene su cupo. Te escribiremos por WhatsApp con el enlace de la clase antes del inicio. Guarda esta pantalla como constancia.`,
+        `${datos}<div class="pago-botones">${wa(`Hola, inscribí a ${e.alumno} en ${e.taller} (${e.dias} ${e.hora}). N.° ${e.pedido}.`)}</div>`);
+      medir("Purchase", { value: Number(e.monto) || 0, currency: "PEN", transaction_id: e.pedido });
+    } else if (e?.estado === "reembolsado" || e?.estado === "sin_cupo" || e?.estado === "ya_inscrito") {
+      caja("mal", e.estado === "ya_inscrito" ? "Ya estaba inscrito" : "El grupo se llenó", "Te devolvimos el pago completo automáticamente; lo verás en tu tarjeta o Yape en unos días. Elige otro horario o escríbenos.",
+        `<div class="pago-botones"><a class="boton boton-rojo" href="${volver}">Elegir otro horario</a>${wa("Hola, mi pago de Mateverano fue devuelto porque el grupo se llenó. ¿Qué otro horario tienen?")}</div>`);
+    } else if (e?.estado === "separado") {
+      const rechazado = q.get("status") === "rejected" || q.get("collection_status") === "rejected";
+      caja(rechazado ? "mal" : "espera", rechazado ? "El pago no se completó" : "Aún estamos confirmando tu pago",
+        rechazado ? "No se realizó ningún cargo. Tu cupo sigue apartado por unos minutos: puedes intentar de nuevo." : "Si ya pagaste, en unos minutos te llegará la confirmación. Si tienes dudas, escríbenos.",
+        `<div class="pago-botones"><a class="boton boton-rojo" href="${volver}">Volver a intentar</a>${wa(`Hola, tuve un problema al pagar Mateverano. N.° ${e.pedido}.`)}</div>`);
+    } else {
+      caja("mal", "El tiempo para pagar terminó", "El cupo apartado se liberó y no se realizó ningún cargo. Puedes volver a elegir el horario.",
+        `<div class="pago-botones"><a class="boton boton-rojo" href="${volver}">Volver a Mateverano</a>${wa("Hola, quiero inscribir a mi hijo(a) en Mateverano.")}</div>`);
+    }
+  }
+
   function activarFormulario(form, programaObj) {
     // horarios dependientes (talleres grupales)
     const frec = $('[name="frecuencia"]', form);
@@ -1243,8 +1432,10 @@
     pintarAviso();
     activarVideos();
     await pintarFormularios();
+    await activarInscripcionVerano();
     pintarReservaSOS();
     pintarResultadoPago();
+    pintarResultadoInscripcion();
     await pintarReservaClase();
     activarEnlacesWhatsapp();
     pintarWhatsappFlotante();

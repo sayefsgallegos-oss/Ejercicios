@@ -712,3 +712,17 @@
 .pa .pago-datos { background: var(--fondo-suave); }
 .pa .pago-icono { background: #038f4c; }
 .pa .pago-resultado.mal .pago-icono { background: #ed1c26; }
+
+/* ---------- Mateverano · inscripción en línea (C) ---------- */
+.pa .iv-etiqueta { color: var(--azul-oscuro); }
+.pa .iv-grupo legend { color: var(--azul-oscuro); }
+.pa .iv-grupo legend small { color: var(--suave); opacity: 1; }
+.pa .iv-opcion { background: var(--fondo); border-color: var(--linea); }
+.pa .iv-opcion input { accent-color: var(--azul); }
+.pa .iv-opcion:has(input:checked) { border-color: var(--azul); box-shadow: 0 0 0 3px rgba(85,46,143,.15); }
+.pa .iv-vacio, .pa .iv-elegido { background: var(--fondo-suave); }
+.pa .iv-elegido .iv-tipo, .pa .iv-elegido .iv-precio { color: var(--azul); }
+.pa .iv-volver { color: var(--suave); }
+.pa .iv .pago-nota { color: var(--suave); }
+.pa .pago-resultado.espera .pago-icono { background: var(--azul); }
+.pa .pago-resultado.espera h1 { color: var(--azul); }

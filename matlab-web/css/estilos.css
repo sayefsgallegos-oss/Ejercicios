@@ -823,3 +823,35 @@ body:not(.pa) .menu .boton-verde { background: #22c55e; }
 .pago-datos dd { margin: 0; overflow-wrap: anywhere; }
 .pago-botones { display: flex; flex-wrap: wrap; gap: .7rem; justify-content: center; }
 @media (max-width: 520px) { .pago-datos { grid-template-columns: 1fr; gap: .1rem; } .pago-datos dd { margin-bottom: .5rem; } .pago-botones .boton { width: 100%; } }
+
+/* =====================================================================
+   MATEVERANO · INSCRIPCIÓN EN LÍNEA
+   ===================================================================== */
+.iv .pasos-form { margin-bottom: 1rem; }
+.iv-etiqueta { display: block; font-weight: 700; margin-bottom: .4rem; font-size: .95rem; }
+.iv-lista { display: grid; gap: .9rem; margin: .4rem 0 1rem; }
+.iv-grupo { border: 0; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.iv-grupo legend { font-weight: 800; font-size: 1.05rem; margin-bottom: .45rem; padding: 0; }
+.iv-grupo legend small { display: block; font-weight: 500; font-size: .8rem; opacity: .85; }
+.iv-opcion { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "r hora cupos" "r info cupos"; align-items: center; column-gap: .7rem; row-gap: .1rem;
+  background: var(--blanco); color: var(--texto); border: 2px solid transparent; border-radius: 12px; padding: .7rem .85rem; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.iv-opcion input { grid-area: r; width: 1.15rem; height: 1.15rem; accent-color: #4d3188; margin: 0; }
+.iv-hora { grid-area: hora; font-size: .98rem; }
+.iv-info { grid-area: info; font-size: .8rem; color: #5b6577; }
+.iv-cupos { grid-area: cupos; font-size: .78rem; font-weight: 700; color: #16794a; background: #e7f7ee; border-radius: 999px; padding: .2rem .6rem; white-space: nowrap; }
+.iv-cupos.pocos { color: #a14a00; background: #fff1de; }
+.iv-opcion:hover { border-color: #c9bde3; }
+.iv-opcion:has(input:checked) { border-color: #4d3188; box-shadow: 0 0 0 3px rgba(77,49,136,.18); }
+.iv-opcion.lleno { opacity: .55; cursor: not-allowed; }
+.iv-opcion.lleno .iv-cupos { color: #6b7280; background: #eef0f3; }
+.iv-vacio { background: var(--blanco); color: var(--texto); border-radius: 12px; padding: .9rem 1rem; font-size: .92rem; }
+.iv-elegido { background: var(--blanco); color: var(--texto); border-radius: 12px; padding: .9rem 1rem; margin-bottom: 1rem; display: grid; gap: .15rem; position: relative; }
+.iv-elegido .iv-tipo { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #4d3188; }
+.iv-elegido span { font-size: .85rem; color: #5b6577; }
+.iv-elegido .iv-precio { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); font-size: 1.5rem; font-weight: 800; color: #4d3188; }
+.iv-volver { background: none; border: 0; color: inherit; font: inherit; font-size: .88rem; text-decoration: underline; cursor: pointer; margin: .7rem auto 0; display: block; opacity: .9; }
+.iv .pago-nota { color: inherit; opacity: .9; }
+.iv .form-estado.mal { margin-top: .8rem; }
+.pago-resultado.espera .pago-icono { background: #4d3188; }
+.pago-resultado.espera h1 { color: #4d3188; }
+.iv-reloj { white-space: nowrap; }

@@ -108,6 +108,35 @@ Si la pasarela falla, la web ofrece el link de la Opción 1 (si existe) o WhatsA
 
 Archivos: `netlify/functions/pago-iniciar.js`, `netlify/functions/pago-confirmar.js` y `netlify/lib/niubiz.js`. Las páginas de resultado son `/pago/` (D) y `/opcion-a/pago/` (C).
 
+## Mateverano · inscripción automática (Mercado Pago)
+La familia elige grado, taller y horario, paga y **queda inscrita sola** en la plataforma interna, sin asesora. Los grupos salen **en vivo** de la base de datos de la plataforma (Supabase): si Académica abre, cierra o llena un grupo, la web lo muestra al instante.
+
+**Cómo funciona**
+1. La web muestra los grupos con estado *Abierto*, `visible_web = true` y con **precio**, junto con sus cupos libres.
+2. Al pulsar "Pagar", el cupo queda **apartado 15 minutos**. Si dos familias van por el último cupo, la segunda recibe "sin cupo" antes de pagar.
+3. Mercado Pago avisa del pago aprobado. Entonces el alumno se crea en `alumnos` (o se reutiliza si ya existe con el mismo nombre y el mismo correo o celular), se inscribe en `talleres_inscripciones` y el taller pasa a *Lleno* si corresponde.
+4. Académica recibe el aviso en la campana de la plataforma y un correo (formulario `inscripcion-verano` de Netlify).
+5. Si un pago llega con el grupo ya lleno (caso muy raro), **se devuelve solo** y se avisa.
+
+**Puesta en marcha (una sola vez)**
+1. En Supabase de la plataforma → *SQL Editor*: ejecutar `supabase/mateverano-inscripcion-web.sql`. Solo agrega cosas; no borra nada.
+2. Poner el **precio** a los talleres (columna `precio` en `talleres`; el script trae un ejemplo por tipo). Sin precio, el grupo no aparece en la web.
+3. En Netlify (sitio de la web pública) → *Environment variables*:
+   | Variable | Valor |
+   |---|---|
+   | `SUPABASE_URL` | `https://uahaujoxwtndxdiakjwm.supabase.co` |
+   | `SUPABASE_SERVICE_ROLE_KEY` | clave secreta de Supabase (*Project Settings → API Keys*, la `sb_secret_…`) |
+   | `MP_ACCESS_TOKEN` | Access Token de Mercado Pago (*Tus integraciones → tu aplicación → Credenciales*). Empezar con el de **prueba** |
+   | `MP_WEBHOOK_SECRET` | en la misma aplicación → *Webhooks*: URL `https://TU-SITIO/.netlify/functions/mp-webhook`, evento **Pagos**, y copiar la "clave secreta" |
+4. En Netlify → *Forms → inscripcion-verano → Form notifications*: agregar el correo de Académica.
+5. Publicar con **GitHub conectado a Netlify** (base directory `matlab-web`): las funciones del servidor no se instalan arrastrando la carpeta.
+
+Para pasar de tu cuenta de Mercado Pago de prueba a la de la empresa, **solo se cambian** `MP_ACCESS_TOKEN` y `MP_WEBHOOK_SECRET`.
+
+Si el servicio no está configurado o falla, la página de Mateverano muestra el formulario de contacto de siempre.
+
+Archivos: `netlify/functions/verano-*.js`, `netlify/functions/mp-webhook.js`, `netlify/lib/{supabase,mercadopago,verano}.js`. Las páginas de resultado son `/inscripcion/` (D) y `/opcion-a/inscripcion/` (C).
+
 ## Medición
 Se mantienen los mismos códigos de la web anterior (Google Analytics `G-15QK6CYNE1`, Tag Manager, Meta Pixel y Microsoft Clarity). **Solo se activan en `matlab.com.pe`**, para que las pruebas no ensucien las estadísticas. Además, se registra un evento **Lead** al enviar un formulario, **Contact** al hacer clic en WhatsApp, **InitiateCheckout** al abrir el pago y **Purchase** cuando un pago se aprueba.
 
