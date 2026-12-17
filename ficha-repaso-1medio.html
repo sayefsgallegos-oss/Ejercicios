@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ficha de repaso anual – Matemática 1° Medio</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 10.5pt; color: #1d2433; line-height: 1.4; margin: 0; }
+  h1 { font-size: 19pt; margin: 0 0 2px; color: #1f3a68; }
+  h2 { font-size: 13pt; color: #fff; background: #1f3a68; padding: 5px 10px; border-radius: 5px; margin: 18px 0 8px; break-after: avoid; }
+  h3 { font-size: 11pt; color: #1f3a68; margin: 12px 0 5px; break-after: avoid; }
+  .sub { color: #5a6478; margin: 0 0 10px; }
+  .datos { display: grid; grid-template-columns: 2.2fr 1fr 1fr; gap: 6px 14px; border: 1.5px solid #1f3a68; border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; }
+  .datos div { border-bottom: 1px solid #8a94a8; padding-top: 10px; font-size: 9.5pt; color: #5a6478; }
+  .instr { background: #eef3fb; border-left: 4px solid #1f3a68; padding: 7px 10px; font-size: 9.5pt; }
+  .resumen { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .card { border: 1px solid #c9d3e6; border-radius: 6px; padding: 7px 10px; break-inside: avoid; font-size: 9.5pt; }
+  .card b.t { display: block; color: #1f3a68; font-size: 10pt; margin-bottom: 3px; }
+  .card ul { margin: 0; padding-left: 16px; }
+  .card li { margin: 1px 0; }
+  .ej { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 22px; }
+  .item { break-inside: avoid; padding: 3px 0; }
+  .item .linea { border-bottom: 1px solid #9aa3b5; height: 22px; }
+  .prob { break-inside: avoid; margin: 7px 0 4px; }
+  .prob .esp { border: 1px dashed #b5bdcc; border-radius: 4px; height: 62px; margin-top: 4px; }
+  .prob .esp.grande { height: 85px; }
+  table { border-collapse: collapse; margin: 6px 0; break-inside: avoid; }
+  th, td { border: 1px solid #6b7488; padding: 4px 10px; text-align: center; font-size: 9.5pt; }
+  th { background: #dfe7f5; }
+  td.blank { min-width: 60px; }
+  .datosbox { border: 1px solid #c9d3e6; background: #fafbfe; padding: 6px 10px; border-radius: 5px; letter-spacing: 1px; font-family: "DejaVu Sans Mono", monospace; font-size: 10pt; }
+  .flex { display: flex; gap: 18px; align-items: flex-start; }
+  .pagebreak { break-before: page; }
+  .tip { font-size: 9pt; color: #5a6478; font-style: italic; }
+  .sol h3 { margin-top: 8px; }
+  .sol p, .sol li { font-size: 9.5pt; margin: 2px 0; }
+  .sol ol { margin: 0; padding-left: 20px; }
+  .cols2 { columns: 2; column-gap: 22px; }
+  .cols2 > div { break-inside: avoid; }
+  .footer { text-align: center; font-size: 8.5pt; color: #8a94a8; margin-top: 14px; }
+</style>
+</head>
+<body>
+
+<h1>Ficha de repaso anual – Matemática</h1>
+<p class="sub">1° Medio · Números, decimales, ecuaciones, problemas y estadística</p>
+
+<div class="datos">
+  <div>Nombre:</div><div>Curso:</div><div>Fecha:</div>
+</div>
+<p class="instr"><b>Instrucciones:</b> Lee el resumen antes de empezar. Resuelve en orden y deja escrito tu desarrollo en los espacios. Trabaja sin calculadora, salvo donde se indique. Al final revisa tus respuestas.</p>
+
+<!-- ===================== RESUMEN ===================== -->
+<h2>Resumen del año</h2>
+<div class="resumen">
+  <div class="card"><b class="t">1. Números decimales</b>
+    <ul>
+      <li><b>Sumar/restar:</b> alinea las comas. 3,5 + 1,25 = 4,75</li>
+      <li><b>Multiplicar:</b> multiplica sin coma y cuenta los decimales de ambos factores. 1,2 × 0,3 = 0,36</li>
+      <li><b>Dividir:</b> corre la coma del divisor (y del dividendo) hasta que el divisor sea entero. 4,8 ÷ 0,6 = 48 ÷ 6 = 8</li>
+      <li><b>Fracción → decimal:</b> divide numerador ÷ denominador. 3/4 = 0,75</li>
+    </ul></div>
+  <div class="card"><b class="t">2. Prioridad de operaciones</b>
+    <ul>
+      <li>1° Paréntesis → 2° Potencias → 3° Multiplicación y división (izq. a der.) → 4° Suma y resta.</li>
+      <li>Ej.: 2 + 3 × 4 = 2 + 12 = 14</li>
+      <li>Signos: (−) · (−) = (+) ; (−) · (+) = (−)</li>
+    </ul></div>
+  <div class="card"><b class="t">3. Potencias</b>
+    <ul>
+      <li>a<sup>m</sup> · a<sup>n</sup> = a<sup>m+n</sup> &nbsp;·&nbsp; a<sup>m</sup> ÷ a<sup>n</sup> = a<sup>m−n</sup></li>
+      <li>(a<sup>m</sup>)<sup>n</sup> = a<sup>m·n</sup> &nbsp;·&nbsp; a<sup>0</sup> = 1 &nbsp;·&nbsp; a<sup>−n</sup> = 1/a<sup>n</sup></li>
+      <li>(−2)<sup>2</sup> = 4 pero −2<sup>2</sup> = −4</li>
+    </ul></div>
+  <div class="card"><b class="t">4. Álgebra</b>
+    <ul>
+      <li><b>Términos semejantes:</b> 3x + 5x − 2 = 8x − 2</li>
+      <li><b>Distributiva:</b> 2(x − 4) = 2x − 8</li>
+      <li><b>Paréntesis con −:</b> −(x − 3) = −x + 3</li>
+    </ul></div>
+  <div class="card"><b class="t">5. Ecuaciones de primer grado</b>
+    <ul>
+      <li>Elimina paréntesis y fracciones (multiplica por el m.c.m.).</li>
+      <li>Junta las <i>x</i> a un lado y los números al otro (lo que suma pasa restando, lo que multiplica pasa dividiendo).</li>
+      <li>Despeja y <b>comprueba</b> reemplazando.</li>
+      <li>Ej.: 3x + 4 = 19 → 3x = 15 → x = 5</li>
+    </ul></div>
+  <div class="card"><b class="t">6. Porcentajes y proporciones</b>
+    <ul>
+      <li>p % de N = (p ÷ 100) · N. El 15 % de 200 = 0,15 · 200 = 30</li>
+      <li>Aumento de 20 % → multiplicar por 1,2 · Descuento de 20 % → multiplicar por 0,8</li>
+      <li>Proporción directa: si una se duplica, la otra también (regla de tres).</li>
+    </ul></div>
+  <div class="card" style="grid-column: span 2;"><b class="t">7. Estadística</b>
+    <ul>
+      <li><b>Frecuencia absoluta (f):</b> cuántas veces aparece un dato. <b>Acumulada (F):</b> suma de las f hasta ese dato.</li>
+      <li><b>Frecuencia relativa (fr):</b> f ÷ total. En porcentaje: fr × 100.</li>
+      <li><b>Media (promedio):</b> suma de datos ÷ cantidad. <b>Mediana:</b> dato central (ordenados). <b>Moda:</b> dato que más se repite. <b>Rango:</b> mayor − menor.</li>
+      <li><b>Gráfico circular:</b> ángulo del sector = fr × 360°.</li>
+    </ul></div>
+</div>
+
+<!-- ===================== PARTE I ===================== -->
+<h2>Parte I · Operaciones con decimales, fracciones y potencias</h2>
+<h3>A. Calcula.</h3>
+<div class="ej">
+  <div class="item">a) 3,75 + 2,8 = <div class="linea"></div></div>
+  <div class="item">b) 10 − 4,36 = <div class="linea"></div></div>
+  <div class="item">c) 2,5 × 1,4 = <div class="linea"></div></div>
+  <div class="item">d) 7,2 ÷ 0,6 = <div class="linea"></div></div>
+  <div class="item">e) 0,25 × 40 = <div class="linea"></div></div>
+  <div class="item">f) (1,5)<sup>2</sup> = <div class="linea"></div></div>
+  <div class="item">g) 2,4 + 1,6 × 0,5 = <div class="linea"></div></div>
+  <div class="item">h) (3,6 − 1,2) ÷ 0,8 = <div class="linea"></div></div>
+</div>
+<h3>B. Convierte.</h3>
+<div class="ej">
+  <div class="item">a) 3/8 a decimal: <div class="linea"></div></div>
+  <div class="item">b) 0,6 a fracción irreducible: <div class="linea"></div></div>
+  <div class="item">c) 1,25 a fracción irreducible: <div class="linea"></div></div>
+  <div class="item">d) 2/5 a porcentaje: <div class="linea"></div></div>
+</div>
+<h3>C. Ordena de menor a mayor: &nbsp; 0,7 &nbsp;·&nbsp; 0,07 &nbsp;·&nbsp; 0,75 &nbsp;·&nbsp; 0,705</h3>
+<div class="item"><div class="linea"></div></div>
+<h3>D. Potencias.</h3>
+<div class="ej">
+  <div class="item">a) 2<sup>3</sup> · 2<sup>2</sup> = <div class="linea"></div></div>
+  <div class="item">b) (−3)<sup>2</sup> = <div class="linea"></div></div>
+  <div class="item">c) 10<sup>−2</sup> = <div class="linea"></div></div>
+  <div class="item">d) (2<sup>3</sup> · 2<sup>5</sup>) ÷ 2<sup>4</sup> = <div class="linea"></div></div>
+</div>
+
+<!-- ===================== PARTE II ===================== -->
+<h2>Parte II · Ecuaciones de primer grado</h2>
+<h3>A. Resuelve y comprueba.</h3>
+<div class="ej">
+  <div class="prob">a) x + 4,5 = 10<div class="esp"></div></div>
+  <div class="prob">b) 3x − 7 = 14<div class="esp"></div></div>
+  <div class="prob">c) 5x + 3 = 2x + 18<div class="esp"></div></div>
+  <div class="prob">d) 2(x − 3) = 10<div class="esp"></div></div>
+  <div class="prob">e) 0,4x = 2,8<div class="esp"></div></div>
+  <div class="prob">f) x/3 + 2 = 6<div class="esp"></div></div>
+  <div class="prob">g) 4(x + 1) − 2x = 3x − 5<div class="esp"></div></div>
+  <div class="prob">h) (x + 2)/4 = (x − 1)/3<div class="esp"></div></div>
+  <div class="prob">i) 1,2x + 0,8 = 0,5x + 4,3<div class="esp"></div></div>
+  <div class="prob">j) 3(2x − 1) − (x + 4) = 18<div class="esp"></div></div>
+</div>
+<h3>B. Plantea una ecuación y resuelve.</h3>
+<div class="prob">1. El doble de un número, aumentado en 7, es 31. ¿Cuál es el número?<div class="esp"></div></div>
+<div class="prob">2. La suma de tres números consecutivos es 87. ¿Cuáles son?<div class="esp"></div></div>
+<div class="prob">3. El perímetro de un rectángulo es 46 cm y el largo mide 5 cm más que el ancho. ¿Cuánto mide cada lado?<div class="esp"></div></div>
+<div class="prob">4. Pedro tiene el triple de la edad de su hermana. Dentro de 5 años, la suma de sus edades será 42. ¿Qué edad tiene cada uno hoy?<div class="esp"></div></div>
+
+<!-- ===================== PARTE III ===================== -->
+<h2>Parte III · Situaciones problemáticas con decimales</h2>
+<p class="tip">Escribe los datos, la operación y una respuesta completa (con unidades).</p>
+<div class="prob">1. En la feria compras 2,5 kg de manzanas a $1.290 el kilo y 1,5 kg de plátanos a $980 el kilo. Si pagas con $10.000, ¿cuánto te dan de vuelto?<div class="esp"></div></div>
+<div class="prob">2. Un auto recorre 14,5 km por cada litro de bencina. ¿Cuántos litros necesita para un viaje de 377 km? Si el litro cuesta $1.250, ¿cuánto se gasta en total?<div class="esp"></div></div>
+<div class="prob">3. Una cinta de 12,6 m se corta en trozos de 0,45 m. ¿Cuántos trozos se obtienen?<div class="esp"></div></div>
+<div class="prob">4. Un día de invierno la temperatura mínima fue −2,5 °C y la máxima 13,8 °C. ¿Cuál fue la variación de temperatura?<div class="esp"></div></div>
+<div class="prob">5. Un celular cuesta $180.000 y tiene un 15 % de descuento. ¿Cuál es el precio final? Si se paga en 6 cuotas iguales sin interés, ¿de cuánto es cada cuota?<div class="esp"></div></div>
+<div class="prob">6. Un estanque tiene 250 litros de agua y cada día se consumen 18,75 litros. ¿Después de cuántos días quedarán exactamente 100 litros?<div class="esp"></div></div>
+<div class="prob">7. Ana corrió 3,2 km el lunes, 4,75 km el miércoles y 5,55 km el viernes. ¿Cuántos km corrió en total? ¿Cuál es su promedio por día de entrenamiento? Si su meta semanal es 20 km, ¿cuánto le falta?<div class="esp"></div></div>
+<div class="prob">8. Una receta para 4 personas usa 0,75 kg de harina y 0,3 L de leche. ¿Qué cantidades se necesitan para 10 personas?<div class="esp"></div></div>
+
+<!-- ===================== PARTE IV ===================== -->
+<h2 class="pagebreak">Parte IV · Tablas y gráficos estadísticos</h2>
+<h3>A. Se preguntó a 25 estudiantes cuántos hermanos tienen. Estos fueron los resultados:</h3>
+<p class="datosbox">0 1 2 1 3 0 2 1 1 4 2 0 1 3 2 1 0 2 1 1 2 3 1 0 2</p>
+<p>1) Completa la tabla de frecuencias.</p>
+<table>
+  <tr><th>N° de hermanos</th><th>Frecuencia absoluta (f)</th><th>Frecuencia acumulada (F)</th><th>Frecuencia relativa (fr)</th><th>Porcentaje (%)</th></tr>
+  <tr><td>0</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+  <tr><td>1</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+  <tr><td>2</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+  <tr><td>3</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+  <tr><td>4</td><td class="blank"></td><td class="blank"></td><td class="blank"></td><td class="blank"></td></tr>
+  <tr><th>Total</th><td class="blank"></td><td style="background:#eee"></td><td class="blank"></td><td class="blank"></td></tr>
+</table>
+<div class="ej">
+  <div class="item">2) Moda: <div class="linea"></div></div>
+  <div class="item">3) Mediana: <div class="linea"></div></div>
+  <div class="item">4) Media (promedio): <div class="linea"></div></div>
+  <div class="item">5) Rango: <div class="linea"></div></div>
+</div>
+<div class="item">6) ¿Qué porcentaje de los estudiantes tiene <b>2 o más</b> hermanos? <div class="linea"></div></div>
+<div class="flex" style="margin-top:6px; break-inside: avoid;">
+  <div style="flex:1">7) Construye un <b>gráfico de barras</b> con la frecuencia absoluta. Ponle título y nombre a los ejes.</div>
+  <svg width="330" height="210" viewBox="0 0 330 210" style="flex:none">
+    <g stroke="#d3d8e2" stroke-width="1">
+      <!-- grid -->
+      <line x1="40" y1="20" x2="320" y2="20"/><line x1="40" y1="38" x2="320" y2="38"/><line x1="40" y1="56" x2="320" y2="56"/>
+      <line x1="40" y1="74" x2="320" y2="74"/><line x1="40" y1="92" x2="320" y2="92"/><line x1="40" y1="110" x2="320" y2="110"/>
+      <line x1="40" y1="128" x2="320" y2="128"/><line x1="40" y1="146" x2="320" y2="146"/><line x1="40" y1="164" x2="320" y2="164"/>
+      <line x1="80" y1="20" x2="80" y2="182"/><line x1="120" y1="20" x2="120" y2="182"/><line x1="160" y1="20" x2="160" y2="182"/>
+      <line x1="200" y1="20" x2="200" y2="182"/><line x1="240" y1="20" x2="240" y2="182"/><line x1="280" y1="20" x2="280" y2="182"/><line x1="320" y1="20" x2="320" y2="182"/>
+    </g>
+    <line x1="40" y1="182" x2="322" y2="182" stroke="#1d2433" stroke-width="1.5"/>
+    <line x1="40" y1="182" x2="40" y2="14" stroke="#1d2433" stroke-width="1.5"/>
+    <text x="10" y="200" font-size="9" fill="#5a6478">Título: ______________________</text>
+  </svg>
+</div>
+
+<h3>B. Notas de Martina en el semestre: &nbsp; 5,8 · 6,2 · 4,5 · 6,7 · 5,3 · 6,0</h3>
+<div class="ej">
+  <div class="item">1) Promedio: <div class="linea"></div></div>
+  <div class="item">2) Mediana: <div class="linea"></div></div>
+  <div class="item">3) Rango: <div class="linea"></div></div>
+</div>
+<div class="prob">4) Le queda una nota más. ¿Puede terminar con promedio 6,0? Justifica (la nota máxima es 7,0).<div class="esp"></div></div>
+
+<h3>C. El gráfico muestra el deporte favorito de los estudiantes de un curso.</h3>
+<div class="flex" style="break-inside: avoid;">
+  <svg width="300" height="190" viewBox="0 0 300 190" style="flex:none">
+    <g font-size="9" fill="#5a6478" text-anchor="end">
+      <text x="30" y="163">0</text><text x="30" y="133">4</text><text x="30" y="103">8</text><text x="30" y="73">12</text><text x="30" y="43">16</text>
+    </g>
+    <g stroke="#e3e7ee"><line x1="36" y1="130" x2="290" y2="130"/><line x1="36" y1="100" x2="290" y2="100"/><line x1="36" y1="70" x2="290" y2="70"/><line x1="36" y1="40" x2="290" y2="40"/></g>
+    <rect x="50"  y="70"  width="42" height="90" fill="#1f3a68" rx="2"/>
+    <rect x="110" y="100" width="42" height="60" fill="#1f3a68" rx="2"/>
+    <rect x="170" y="115" width="42" height="45" fill="#1f3a68" rx="2"/>
+    <rect x="230" y="130" width="42" height="30" fill="#1f3a68" rx="2"/>
+    <g font-size="10" fill="#1d2433" text-anchor="middle">
+      <text x="71" y="64">12</text><text x="131" y="94">8</text><text x="191" y="109">6</text><text x="251" y="124">4</text>
+    </g>
+    <line x1="36" y1="160" x2="290" y2="160" stroke="#1d2433"/>
+    <g font-size="9.5" fill="#1d2433" text-anchor="middle">
+      <text x="71" y="175">Fútbol</text><text x="131" y="175">Básquetbol</text><text x="191" y="175">Vóleibol</text><text x="251" y="175">Natación</text>
+    </g>
+    <text x="160" y="16" font-size="10.5" font-weight="bold" text-anchor="middle" fill="#1f3a68">Deporte favorito</text>
+  </svg>
+  <div style="flex:1">
+    <div class="item">1) ¿Cuántos estudiantes hay en el curso? <div class="linea"></div></div>
+    <div class="item">2) ¿Qué porcentaje prefiere fútbol? <div class="linea"></div></div>
+    <div class="item">3) ¿Cuántos más prefieren básquetbol que natación? <div class="linea"></div></div>
+    <div class="item">4) En un gráfico circular, ¿cuántos grados mediría el sector de fútbol? <div class="linea"></div></div>
+  </div>
+</div>
+
+<!-- ===================== PARTE V ===================== -->
+<h2>Parte V · Desafío final</h2>
+<div class="prob">1. La empresa A cobra $12.000 fijos más $1.500 por cada GB de internet. La empresa B cobra $18.000 fijos más $750 por GB. ¿Para cuántos GB ambas cobran lo mismo? ¿Cuál conviene si usas 12 GB?<div class="esp grande"></div></div>
+<div class="prob">2. Un polerón sube su precio un 20 % y al mes siguiente baja un 20 %. ¿Vuelve a su precio original? Explica con un ejemplo (puedes usar un precio de $10.000).<div class="esp grande"></div></div>
+<div class="prob">3. Inventa tú un problema con decimales que se resuelva con la ecuación 2,5x + 4 = 19 y resuélvelo.<div class="esp grande"></div></div>
+
+<p class="footer">¡Buen trabajo! Revisa tus resultados con el solucionario.</p>
+
+<!-- ===================== SOLUCIONARIO ===================== -->
+<div class="pagebreak sol">
+<h2>Solucionario</h2>
+<div class="cols2">
+<div>
+<h3>Parte I</h3>
+<p><b>A.</b> a) 6,55 · b) 5,64 · c) 3,5 · d) 12 · e) 10 · f) 2,25 · g) 3,2 · h) 3</p>
+<p><b>B.</b> a) 0,375 · b) 3/5 · c) 5/4 · d) 40 %</p>
+<p><b>C.</b> 0,07 &lt; 0,7 &lt; 0,705 &lt; 0,75</p>
+<p><b>D.</b> a) 2<sup>5</sup> = 32 · b) 9 · c) 0,01 · d) 2<sup>4</sup> = 16</p>
+</div>
+<div>
+<h3>Parte II</h3>
+<p><b>A.</b> a) 5,5 · b) 7 · c) 5 · d) 8 · e) 7 · f) 12 · g) 9 · h) 10 · i) 5 · j) 5</p>
+<p><b>B.</b></p>
+<ol>
+  <li>2x + 7 = 31 → x = 12</li>
+  <li>x + (x+1) + (x+2) = 87 → 28, 29 y 30</li>
+  <li>2(a + a + 5) = 46 → ancho 9 cm, largo 14 cm</li>
+  <li>(3x + 5) + (x + 5) = 42 → hermana 8 años, Pedro 24 años</li>
+</ol>
+</div>
+<div>
+<h3>Parte III</h3>
+<ol>
+  <li>3.225 + 1.470 = $4.695 → vuelto $5.305</li>
+  <li>377 ÷ 14,5 = 26 L → 26 × 1.250 = $32.500</li>
+  <li>12,6 ÷ 0,45 = 28 trozos</li>
+  <li>13,8 − (−2,5) = 16,3 °C</li>
+  <li>180.000 × 0,85 = $153.000 → cuotas de $25.500</li>
+  <li>(250 − 100) ÷ 18,75 = 8 días</li>
+  <li>Total 13,5 km · promedio 4,5 km · faltan 6,5 km</li>
+  <li>Factor 10 ÷ 4 = 2,5 → 1,875 kg de harina y 0,75 L de leche</li>
+</ol>
+</div>
+<div>
+<h3>Parte IV</h3>
+<table>
+  <tr><th>Hermanos</th><th>f</th><th>F</th><th>fr</th><th>%</th></tr>
+  <tr><td>0</td><td>5</td><td>5</td><td>0,20</td><td>20</td></tr>
+  <tr><td>1</td><td>9</td><td>14</td><td>0,36</td><td>36</td></tr>
+  <tr><td>2</td><td>7</td><td>21</td><td>0,28</td><td>28</td></tr>
+  <tr><td>3</td><td>3</td><td>24</td><td>0,12</td><td>12</td></tr>
+  <tr><td>4</td><td>1</td><td>25</td><td>0,04</td><td>4</td></tr>
+  <tr><th>Total</th><td>25</td><td>–</td><td>1</td><td>100</td></tr>
+</table>
+<p><b>A.</b> Moda 1 · Mediana 1 (dato n° 13) · Media 36 ÷ 25 = 1,44 · Rango 4 · 2 o más hermanos: 11 de 25 = 44 %</p>
+<p><b>B.</b> Promedio 34,5 ÷ 6 = 5,75 · Mediana (5,8 + 6,0) ÷ 2 = 5,9 · Rango 2,2 · Necesitaría 42 − 34,5 = 7,5, que es mayor que 7,0 → <b>no</b> es posible.</p>
+<p><b>C.</b> 30 estudiantes · 12 ÷ 30 = 40 % · 4 más · 0,4 × 360° = 144°</p>
+</div>
+<div>
+<h3>Parte V</h3>
+<ol>
+  <li>12.000 + 1.500x = 18.000 + 750x → x = 8 GB (ambas $24.000). Con 12 GB: A = $30.000, B = $27.000 → conviene B.</li>
+  <li>No. 10.000 × 1,2 = 12.000; 12.000 × 0,8 = 9.600. Queda 4 % más barato (1,2 × 0,8 = 0,96).</li>
+  <li>Respuesta libre. x = 6. Ej.: «Un taxi cobra $4 mil de bajada de bandera y $2,5 mil por km; si pagué $19 mil, ¿cuántos km recorrí?» → 6 km.</li>
+</ol>
+</div>
+</div>
+</div>
+
+</body>
+</html>
